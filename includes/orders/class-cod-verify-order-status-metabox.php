@@ -15,21 +15,21 @@ defined( 'ABSPATH' ) || exit;
  * actions already available in the native Order Actions box, to
  * avoid two separate controls that could drift out of sync.
  */
-class COV_Order_Status_Metabox {
+class COD_Verify_Order_Status_Metabox {
 
 	/**
 	 * Token manager instance.
 	 *
-	 * @var COV_Token_Manager
+	 * @var COD_Verify_Token_Manager
 	 */
-	private COV_Token_Manager $token_manager;
+	private COD_Verify_Token_Manager $token_manager;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param COV_Token_Manager $token_manager Token manager instance.
+	 * @param COD_Verify_Token_Manager $token_manager Token manager instance.
 	 */
-	public function __construct( COV_Token_Manager $token_manager ) {
+	public function __construct( COD_Verify_Token_Manager $token_manager ) {
 
 		$this->token_manager = $token_manager;
 	}
@@ -51,7 +51,7 @@ class COV_Order_Status_Metabox {
 			: 'shop_order';
 
 		add_meta_box(
-			'cov-verification-status',
+			'cod-verify-verification-status',
 			__( 'COD Verification', 'cod-verify-for-woocommerce' ),
 			array( $this, 'render_metabox' ),
 			$screen,
@@ -91,7 +91,7 @@ class COV_Order_Status_Metabox {
 			return;
 		}
 
-		if ( COV_Helper::ORDER_STATUS_PENDING_CONFIRM === $order->get_status() ) {
+		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM === $order->get_status() ) {
 			$this->render_pending_state( $order );
 			return;
 		}
@@ -108,8 +108,8 @@ class COV_Order_Status_Metabox {
 	 */
 	private function render_confirmed_state( WC_Order $order ): void {
 
-		$confirmed_via = $order->get_meta( COV_Helper::META_CONFIRMED_VIA );
-		$confirmed_at  = (int) $order->get_meta( COV_Helper::META_CONFIRMED_AT );
+		$confirmed_via = $order->get_meta( COD_Verify_Helper::META_CONFIRMED_VIA );
+		$confirmed_at  = (int) $order->get_meta( COD_Verify_Helper::META_CONFIRMED_AT );
 
 		$via_label = ( 'admin' === $confirmed_via )
 			? __( 'Confirmed by admin (verified outside the plugin)', 'cod-verify-for-woocommerce' )
@@ -135,7 +135,7 @@ class COV_Order_Status_Metabox {
 	 */
 	private function render_pending_state( WC_Order $order ): void {
 
-		$expires_at = (int) $order->get_meta( COV_Helper::META_TOKEN_EXPIRES );
+		$expires_at = (int) $order->get_meta( COD_Verify_Helper::META_TOKEN_EXPIRES );
 
 		echo '<p style="margin-top:0;"><strong style="color:#b45f06;">&#8987; ' . esc_html__( 'Awaiting customer verification', 'cod-verify-for-woocommerce' ) . '</strong></p>';
 
@@ -180,7 +180,7 @@ class COV_Order_Status_Metabox {
 	 */
 	private function render_not_confirmed_state( WC_Order $order ): void {
 
-		$cancelled_via = $order->get_meta( COV_Helper::META_CANCELLED_VIA );
+		$cancelled_via = $order->get_meta( COD_Verify_Helper::META_CANCELLED_VIA );
 
 		if ( 'auto_cancel' === $cancelled_via ) {
 

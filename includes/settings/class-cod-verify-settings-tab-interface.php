@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Interface for settings tabs.
  */
-interface COV_Settings_Tab_Interface {
+interface COD_Verify_Settings_Tab_Interface {
 
 	/**
 	 * Returns the tab slug.

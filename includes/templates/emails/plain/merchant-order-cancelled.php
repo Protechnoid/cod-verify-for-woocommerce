@@ -10,6 +10,12 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// This template fires WooCommerce's own email hooks (woocommerce_email_header,
+// woocommerce_email_order_details, etc.) so other extensions can add content,
+// exactly as WooCommerce's core email templates do. Those hook names belong to
+// WooCommerce and must not be prefixed.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 ?>
 
 <?php echo esc_html( $email_heading ); ?>

@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles plugin deactivation.
  */
-class COV_Deactivator {
+class COD_Verify_Deactivator {
 
 	/**
 	 * Deactivate the plugin.
@@ -29,7 +29,7 @@ class COV_Deactivator {
 
 		$order_ids = wc_get_orders(
 			array(
-				'status' => COV_Helper::ORDER_STATUS_PENDING_CONFIRM,
+				'status' => COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM,
 				'limit'  => -1,
 				'return' => 'ids',
 			)
@@ -38,9 +38,9 @@ class COV_Deactivator {
 		foreach ( $order_ids as $order_id ) {
 
 			as_unschedule_all_actions(
-				COV_Helper::ACTION_CANCEL_ORDER,
+				COD_Verify_Helper::ACTION_CANCEL_ORDER,
 				array( (int) $order_id ),
-				COV_Helper::ACTION_GROUP
+				COD_Verify_Helper::ACTION_GROUP
 			);
 
 			$order = wc_get_order( $order_id );

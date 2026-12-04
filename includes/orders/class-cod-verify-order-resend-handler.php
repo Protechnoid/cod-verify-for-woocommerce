@@ -16,21 +16,21 @@ defined( 'ABSPATH' ) || exit;
  * already look for actions like "Resend order emails" and reuses
  * WooCommerce's own save/redirect handling for free.
  */
-class COV_Order_Resend_Handler {
+class COD_Verify_Order_Resend_Handler {
 
 	/**
 	 * Order initializer instance.
 	 *
-	 * @var COV_Order_Initializer
+	 * @var COD_Verify_Order_Initializer
 	 */
-	private COV_Order_Initializer $order_initializer;
+	private COD_Verify_Order_Initializer $order_initializer;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param COV_Order_Initializer $order_initializer Order initializer instance.
+	 * @param COD_Verify_Order_Initializer $order_initializer Order initializer instance.
 	 */
-	public function __construct( COV_Order_Initializer $order_initializer ) {
+	public function __construct( COD_Verify_Order_Initializer $order_initializer ) {
 
 		$this->order_initializer = $order_initializer;
 	}
@@ -55,11 +55,11 @@ class COV_Order_Resend_Handler {
 			return $actions;
 		}
 
-		if ( COV_Helper::ORDER_STATUS_PENDING_CONFIRM !== $theorder->get_status() ) {
+		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM !== $theorder->get_status() ) {
 			return $actions;
 		}
 
-		$actions['cov_resend_verification'] = __(
+		$actions['cod_verify_resend_verification'] = __(
 			'Resend COD verification link',
 			'cod-verify-for-woocommerce'
 		);

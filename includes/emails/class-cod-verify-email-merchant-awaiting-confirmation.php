@@ -1,6 +1,6 @@
 <?php
 /**
- * Customer Order Cancelled Email.
+ * Merchant Awaiting Confirmation Email.
  *
  * @package COD_Verify_For_WooCommerce
  */
@@ -8,35 +8,35 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Customer Order Cancelled Email.
+ * Merchant Awaiting Confirmation Email.
  */
-class COV_Email_Customer_Order_Cancelled extends WC_Email {
+class COD_Verify_Email_Merchant_Awaiting_Confirmation extends WC_Email {
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 
-		$this->id          = 'cov_customer_order_cancelled';
-		$this->title       = __( 'Customer Order Cancelled', 'cod-verify-for-woocommerce' );
+		$this->id          = 'cod_verify_merchant_awaiting_confirmation';
+		$this->title       = __( 'Merchant Awaiting Confirmation', 'cod-verify-for-woocommerce' );
 		$this->description = __(
-			'Email sent to the customer when a COD order is automatically cancelled because verification was not completed before the timeout.',
+			'Email sent to the store owner when a new COD order is awaiting customer verification.',
 			'cod-verify-for-woocommerce'
 		);
 
-		$this->customer_email = true;
+		$this->customer_email = false;
 
-		$this->template_html  = 'emails/customer-order-cancelled.php';
-		$this->template_plain = 'emails/plain/customer-order-cancelled.php';
-		$this->template_base  = COV_PLUGIN_PATH . 'includes/templates/';
+		$this->template_html  = 'emails/merchant-awaiting-confirmation.php';
+		$this->template_plain = 'emails/plain/merchant-awaiting-confirmation.php';
+		$this->template_base  = COD_VERIFY_PLUGIN_PATH . 'includes/templates/';
 
 		$this->subject = __(
-			'Your Cash on Delivery Order Has Been Cancelled',
+			'New COD Order Awaiting Customer Verification',
 			'cod-verify-for-woocommerce'
 		);
 
 		$this->heading = __(
-			'Your Cash on Delivery Order Has Been Cancelled',
+			'New COD Order Awaiting Customer Verification',
 			'cod-verify-for-woocommerce'
 		);
 
@@ -60,8 +60,19 @@ class COV_Email_Customer_Order_Cancelled extends WC_Email {
 			return;
 		}
 
-		$this->object    = $order;
-		$this->recipient = $order->get_billing_email();
+		$this->object = $order;
+
+		$mailer = WC()->mailer();
+
+		$emails = $mailer->get_emails();
+
+		$new_order_email = $emails['WC_Email_New_Order'] ?? null;
+
+		if ( $new_order_email instanceof WC_Email_New_Order ) {
+			$this->recipient = $new_order_email->get_recipient();
+		} else {
+			$this->recipient = get_option( 'admin_email' );
+		}
 
 		$this->placeholders = array(
 			'{customer_name}' => $order->get_billing_first_name(),
@@ -86,7 +97,7 @@ class COV_Email_Customer_Order_Cancelled extends WC_Email {
 	 * Always report this email as enabled.
 	 *
 	 * Sending is controlled exclusively by this plugin's own Settings
-	 * page (see COV_Settings_General / COV_Emails), not by
+	 * page (see COD_Verify_Settings_General / COD_Verify_Emails), not by
 	 * WooCommerce's native per-email Enable/Disable toggle - this
 	 * override prevents that native toggle from creating a second,
 	 * conflicting on/off switch for the same email.

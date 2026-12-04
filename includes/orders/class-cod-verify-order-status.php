@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles custom WooCommerce order statuses.
  */
-class COV_Order_Status {
+class COD_Verify_Order_Status {
 
 	/**
 	 * Registers the Pending Confirmation order status.
@@ -18,7 +18,7 @@ class COV_Order_Status {
 	public function register_order_status() {
 
 		register_post_status(
-			'wc-' . COV_Helper::ORDER_STATUS_PENDING_CONFIRM,
+			'wc-' . COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM,
 			array(
 				'label'                     => __( 'Pending Confirmation', 'cod-verify-for-woocommerce' ),
 				'public'                    => false,
@@ -50,7 +50,7 @@ class COV_Order_Status {
 			$modified_order_statuses[ $status_key ] = $status_label;
 
 			if ( 'wc-pending' === $status_key ) {
-				$modified_order_statuses[ 'wc-' . COV_Helper::ORDER_STATUS_PENDING_CONFIRM ] = __(
+				$modified_order_statuses[ 'wc-' . COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM ] = __(
 					'Pending Confirmation',
 					'cod-verify-for-woocommerce'
 				);

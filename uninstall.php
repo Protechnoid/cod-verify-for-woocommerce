@@ -4,9 +4,9 @@
  *
  * Runs when the plugin is deleted from the Plugins screen (after
  * being deactivated). Not loaded through the plugin's normal
- * bootstrap, so nothing here can rely on COV_Helper or any other
+ * bootstrap, so nothing here can rely on COD_Verify_Helper or any other
  * plugin class being available - constants and hook/option names are
- * intentionally hardcoded to match includes/helper/class-cov-helper.php.
+ * intentionally hardcoded to match includes/helper/class-cod-verify-helper.php.
  * Keep them in sync if those values ever change there.
  *
  * @package COD_Verify_For_WooCommerce
@@ -22,8 +22,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 // just remove this plugin's own options and stop.
 if ( ! function_exists( 'wc_get_orders' ) ) {
 
-	delete_option( 'cov_settings_general' );
-	delete_option( 'cov_reschedule_pending_orders' );
+	delete_option( 'cod_verify_settings_general' );
+	delete_option( 'cod_verify_reschedule_pending_orders' );
 
 	return;
 }
@@ -47,53 +47,47 @@ if ( ! function_exists( 'wc_get_orders' ) ) {
  * active during uninstall - querying the raw DB value is the only
  * way to reliably find these orders in this context.
  *
- * Paginated in batches of 50 to avoid memory/timeout issues on
- * stores with many affected orders.
+ * All matching order IDs are collected up front, then each order is
+ * loaded one at a time. Paging through the status query instead would
+ * skip orders: every order moved to On-hold drops out of the result
+ * set, so page 2 would start past orders that were never processed.
+ * Loading orders individually also keeps memory use low on stores
+ * with many affected orders.
  */
-$cov_page = 1;
+$cod_verify_order_ids = wc_get_orders(
+	array(
+		'status' => 'wc-pending-confirm',
+		'limit'  => -1,
+		'return' => 'ids',
+	)
+);
 
-do {
+foreach ( $cod_verify_order_ids as $cod_verify_order_id ) {
 
-	$orders = wc_get_orders(
-		array(
-			'status'   => 'wc-pending-confirm',
-			'limit'    => 50,
-			'page'     => $cov_page,
-			'paginate' => false,
-			'return'   => 'objects',
+	$cod_verify_order = wc_get_order( $cod_verify_order_id );
+
+	if ( ! $cod_verify_order instanceof WC_Order ) {
+		continue;
+	}
+
+	// set_status() + save() is used instead of update_status()
+	// here deliberately - update_status() auto-generates its own
+	// "Order status changed from X to Y" note text using
+	// wc_get_order_status_name(), which can't find a label for
+	// Pending Confirmation in this context (this plugin's status
+	// registration doesn't run during uninstall.php), producing a
+	// misleading fallback label. Setting the status directly and
+	// adding our own note avoids that lookup entirely.
+	$cod_verify_order->set_status( 'on-hold' );
+	$cod_verify_order->save();
+
+	$cod_verify_order->add_order_note(
+		__(
+			'Order automatically moved out of Pending Confirmation to On-hold because the COD Verify for WooCommerce plugin was uninstalled. Please review this order manually.',
+			'cod-verify-for-woocommerce'
 		)
 	);
-
-	if ( empty( $orders ) ) {
-		break;
-	}
-
-	foreach ( $orders as $cov_order ) {
-
-		// set_status() + save() is used instead of update_status()
-		// here deliberately - update_status() auto-generates its own
-		// "Order status changed from X to Y" note text using
-		// wc_get_order_status_name(), which can't find a label for
-		// Pending Confirmation in this context (this plugin's status
-		// registration doesn't run during uninstall.php), producing a
-		// misleading fallback label. Setting the status directly and
-		// adding our own note avoids that lookup entirely.
-		$cov_order->set_status( 'on-hold' );
-		$cov_order->save();
-
-		$cov_order->add_order_note(
-			__(
-				'Order automatically moved out of Pending Confirmation to On-hold because the COD Verify for WooCommerce plugin was uninstalled. Please review this order manually.',
-				'cod-verify-for-woocommerce'
-			)
-		);
-	}
-
-	$order_count = count( $orders );
-
-	++$cov_page;
-
-} while ( 50 === $order_count );
+}
 
 /**
  * Remove any remaining scheduled Action Scheduler jobs for the
@@ -102,16 +96,16 @@ do {
  */
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 
-	as_unschedule_all_actions( 'cov_cancel_unconfirmed_order' );
+	as_unschedule_all_actions( 'cod_verify_cancel_unconfirmed_order' );
 }
 
 /**
- * Remove plugin options only. Order-level meta (_cov_token,
- * _cov_confirmed_via, _cov_confirmed_at, etc.) is intentionally left
+ * Remove plugin options only. Order-level meta (_cod_verify_token,
+ * _cod_verify_confirmed_via, _cod_verify_confirmed_at, etc.) is intentionally left
  * in place on existing orders - it's historical business data about
  * those specific orders, not plugin configuration, and isn't
  * something a store owner would expect to lose when removing a
  * plugin. It's also inert once the plugin is gone - no code reads it.
  */
-delete_option( 'cov_settings_general' );
-delete_option( 'cov_reschedule_pending_orders' );
+delete_option( 'cod_verify_settings_general' );
+delete_option( 'cod_verify_reschedule_pending_orders' );

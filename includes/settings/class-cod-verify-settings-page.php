@@ -12,21 +12,21 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Settings Page.
  */
-class COV_Settings_Page {
+class COD_Verify_Settings_Page {
 
 	/**
 	 * Settings tabs.
 	 *
 	 * Array of tab instances keyed by tab slug.
 	 *
-	 * @var array<string, COV_Settings_Tab_Interface>
+	 * @var array<string, COD_Verify_Settings_Tab_Interface>
 	 */
 	private array $tabs;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, COV_Settings_Tab_Interface> $tabs Settings tab instances.
+	 * @param array<string, COD_Verify_Settings_Tab_Interface> $tabs Settings tab instances.
 	 */
 	public function __construct( array $tabs ) {
 
@@ -44,7 +44,7 @@ class COV_Settings_Page {
 			__( 'COD Verify Settings', 'cod-verify-for-woocommerce' ),
 			__( 'COD Verify', 'cod-verify-for-woocommerce' ),
 			'manage_woocommerce',
-			COV_Helper::PAGE_SETTINGS,
+			COD_Verify_Helper::PAGE_SETTINGS,
 			array( $this, 'render_settings_page' ),
 			'dashicons-shield-alt',
 			56
@@ -114,29 +114,64 @@ class COV_Settings_Page {
 	}
 
 	/**
+	 * Process a settings form submission for the active tab.
+	 *
+	 * Hooked on admin_init so it runs before any admin output is sent -
+	 * the tab's save handler redirects after saving, and a redirect
+	 * issued from inside the page render only works on servers that
+	 * happen to buffer output.
+	 *
+	 * @return void
+	 */
+	public function handle_save(): void {
+
+		// Read-only routing check. The tab's own save handler verifies
+		// the nonce and the user's capability before changing anything.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing only; the tab handler verifies its own nonce.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+		if ( COD_Verify_Helper::PAGE_SETTINGS !== $page ) {
+			return;
+		}
+
+		$tab = $this->get_active_tab_instance();
+
+		if ( null !== $tab ) {
+			$tab->handle_save();
+		}
+	}
+
+	/**
 	 * Render the active settings tab.
 	 *
 	 * @return void
 	 */
 	private function render_active_tab(): void {
 
+		$tab = $this->get_active_tab_instance();
+
+		if ( null !== $tab ) {
+			$tab->render();
+		}
+	}
+
+	/**
+	 * Get the active tab instance, falling back to the first tab when
+	 * the requested tab doesn't exist.
+	 *
+	 * @return COD_Verify_Settings_Tab_Interface|null
+	 */
+	private function get_active_tab_instance(): ?COD_Verify_Settings_Tab_Interface {
+
 		$active_tab = $this->get_active_tab();
 
 		if ( isset( $this->tabs[ $active_tab ] ) ) {
-
-			$this->tabs[ $active_tab ]->handle_save();
-			$this->tabs[ $active_tab ]->render();
-
-			return;
+			return $this->tabs[ $active_tab ];
 		}
 
 		$first_tab = reset( $this->tabs );
 
-		if ( false !== $first_tab ) {
-
-			$first_tab->handle_save();
-			$first_tab->render();
-		}
+		return false !== $first_tab ? $first_tab : null;
 	}
 
 	/**
@@ -153,7 +188,7 @@ class COV_Settings_Page {
 
 		return '' !== $tab
 			? $tab
-			: COV_Helper::SETTINGS_GENERAL;
+			: COD_Verify_Helper::SETTINGS_GENERAL;
 	}
 
 	/**
@@ -176,7 +211,7 @@ class COV_Settings_Page {
 
 			$url = add_query_arg(
 				array(
-					'page' => COV_Helper::PAGE_SETTINGS,
+					'page' => COD_Verify_Helper::PAGE_SETTINGS,
 					'tab'  => $tab->get_slug(),
 				),
 				admin_url( 'admin.php' )

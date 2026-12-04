@@ -3,113 +3,145 @@
  * Confirmation Status Template.
  *
  * @package COD_Verify_For_WooCommerce
- * 
+ *
  * @var string $page_title
  * @var string $message
  * @var string $icon
- * @var WC_Order|null $order 
+ * @var WC_Order|null $order
  */
 
 defined( 'ABSPATH' ) || exit;
 
-get_header(); ?>
+/*
+ * Block themes have no header.php / footer.php, so get_header() and
+ * get_footer() would fall back to deprecated core templates and render
+ * an unstyled page. For block themes, render the theme's own header and
+ * footer template parts inside a full document instead - the same
+ * approach core uses in wp-includes/template-canvas.php. The parts are
+ * rendered before wp_head() so styles their blocks enqueue are printed
+ * in <head>.
+ */
+$cod_verify_is_block_theme = wp_is_block_theme();
 
-<main class="cov-wrapper">
+if ( $cod_verify_is_block_theme ) {
 
-	<div class="cov-card cov-card-<?php echo esc_attr( $icon ); ?>">
+	$cod_verify_header = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' );
+	$cod_verify_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' );
+	?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+	<?php wp_body_open(); ?>
+<div class="wp-site-blocks">
+	<?php
+	echo $cod_verify_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered block markup from the active theme's header template part, output unescaped as core does in template-canvas.php.
 
-		<div class="cov-icon">
+} else {
+
+	get_header();
+}
+?>
+
+<main class="cod-verify-wrapper">
+
+	<div class="cod-verify-card cod-verify-card-<?php echo esc_attr( $icon ); ?>">
+
+		<div class="cod-verify-icon">
 
 			<?php if ( 'success' === $icon ) : ?>
 
 				<svg
-                    width="72"
-                    height="72"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                >
-                    <circle
-                        cx="12"
-                        cy="12"
-                        r="11"
-                        fill="#22c55e"
-                    />
+					width="72"
+					height="72"
+					viewBox="0 0 24 24"
+					fill="none"
+					aria-hidden="true"
+				>
+					<circle
+						cx="12"
+						cy="12"
+						r="11"
+						fill="#22c55e"
+					/>
 
-                    <path
-                        d="M7 12.5L10.5 16L17 9"
-                        stroke="#fff"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    />
-                </svg>
+					<path
+						d="M7 12.5L10.5 16L17 9"
+						stroke="#fff"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</svg>
 
 			<?php elseif ( 'info' === $icon ) : ?>
 
 				<svg
-                    width="72"
-                    height="72"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                >
+					width="72"
+					height="72"
+					viewBox="0 0 24 24"
+					fill="none"
+					aria-hidden="true"
+				>
 
-                    <circle
-                        cx="12"
-                        cy="12"
-                        r="11"
-                        fill="#3b82f6"
-                    />
+					<circle
+						cx="12"
+						cy="12"
+						r="11"
+						fill="#3b82f6"
+					/>
 
-                    <path
-                        d="M12 10V16"
-                        stroke="#fff"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                    />
+					<path
+						d="M12 10V16"
+						stroke="#fff"
+						stroke-width="2.5"
+						stroke-linecap="round"
+					/>
 
-                    <circle
-                        cx="12"
-                        cy="7"
-                        r="1"
-                        fill="#fff"
-                    />
+					<circle
+						cx="12"
+						cy="7"
+						r="1"
+						fill="#fff"
+					/>
 
-                </svg>
-                
+				</svg>
+				
 			<?php else : ?>
 
 				<svg
-                    width="72"
-                    height="72"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                >
+					width="72"
+					height="72"
+					viewBox="0 0 24 24"
+					fill="none"
+					aria-hidden="true"
+				>
 
-                    <circle
-                        cx="12"
-                        cy="12"
-                        r="11"
-                        fill="#ef4444"
-                    />
+					<circle
+						cx="12"
+						cy="12"
+						r="11"
+						fill="#ef4444"
+					/>
 
-                    <path
-                        d="M8 8L16 16"
-                        stroke="#fff"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                    />
+					<path
+						d="M8 8L16 16"
+						stroke="#fff"
+						stroke-width="2.5"
+						stroke-linecap="round"
+					/>
 
-                    <path
-                        d="M16 8L8 16"
-                        stroke="#fff"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                    />
+					<path
+						d="M16 8L8 16"
+						stroke="#fff"
+						stroke-width="2.5"
+						stroke-linecap="round"
+					/>
 
-                </svg>
+				</svg>
 
 
 			<?php endif; ?>
@@ -130,42 +162,42 @@ get_header(); ?>
 
 		<?php if ( $order ) : ?>
 
-			<div class="cov-order">
+			<div class="cod-verify-order">
 
-                <div class="cov-order-row">
+				<div class="cod-verify-order-row">
 
-                    <span class="cov-label">
-                        <?php esc_html_e( 'Order Number', 'cod-verify-for-woocommerce' ); ?>
-                    </span>
+					<span class="cod-verify-label">
+						<?php esc_html_e( 'Order Number', 'cod-verify-for-woocommerce' ); ?>
+					</span>
 
-                    <span class="cov-value">
-                        #<?php echo esc_html( $order->get_order_number() ); ?>
-                    </span>
+					<span class="cod-verify-value">
+						#<?php echo esc_html( $order->get_order_number() ); ?>
+					</span>
 
-                </div>
+				</div>
 
-                <?php if ( 'success' === $icon ) : ?>
+				<?php if ( 'success' === $icon ) : ?>
 
-                    <div class="cov-order-row">
+					<div class="cod-verify-order-row">
 
-                        <span class="cov-label">
-                            <?php esc_html_e( 'Status', 'cod-verify-for-woocommerce' ); ?>
-                        </span>
+						<span class="cod-verify-label">
+							<?php esc_html_e( 'Status', 'cod-verify-for-woocommerce' ); ?>
+						</span>
 
-                        <span class="cov-value">
-                            <?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?>
-                        </span>
+						<span class="cod-verify-value">
+							<?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?>
+						</span>
 
-                    </div>
+					</div>
 
-                <?php endif; ?>
+				<?php endif; ?>
 
-            </div>
+			</div>
 
 		<?php endif; ?>
 
 		<a
-			class="cov-button"
+			class="cod-verify-button"
 			href="<?php echo esc_url( home_url() ); ?>"
 		>
 
@@ -177,4 +209,18 @@ get_header(); ?>
 
 </main>
 
-<?php get_footer(); ?>
+<?php
+if ( $cod_verify_is_block_theme ) {
+
+	echo $cod_verify_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered block markup from the active theme's footer template part, output unescaped as core does in template-canvas.php.
+	?>
+</div>
+	<?php wp_footer(); ?>
+</body>
+</html>
+	<?php
+
+} else {
+
+	get_footer();
+}

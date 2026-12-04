@@ -7,32 +7,32 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once COV_PLUGIN_PATH . 'includes/helper/class-cov-helper.php';
-require_once COV_PLUGIN_PATH . 'includes/orders/class-cov-order-status.php';
-require_once COV_PLUGIN_PATH . 'includes/tokens/class-cov-token-manager.php';
-require_once COV_PLUGIN_PATH . 'includes/orders/class-cov-order-auto-cancel.php';
-require_once COV_PLUGIN_PATH . 'includes/confirmation/class-cov-confirmation-handler.php';
-require_once COV_PLUGIN_PATH . 'includes/assets/class-cov-assets.php';
-require_once COV_PLUGIN_PATH . 'includes/orders/class-cov-order-initializer.php';
-require_once COV_PLUGIN_PATH . 'includes/orders/class-cov-order-resend-handler.php';
-require_once COV_PLUGIN_PATH . 'includes/orders/class-cov-order-manual-confirm-handler.php';
-require_once COV_PLUGIN_PATH . 'includes/orders/class-cov-order-status-metabox.php';
-require_once COV_PLUGIN_PATH . 'includes/orders/class-cov-order-confirmation-notice.php';
-require_once COV_PLUGIN_PATH . 'includes/links/class-cov-link-manager.php';
-require_once COV_PLUGIN_PATH . 'includes/emails/class-cov-emails.php';
-require_once COV_PLUGIN_PATH . 'includes/settings/class-cov-settings.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/helper/class-cod-verify-helper.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/orders/class-cod-verify-order-status.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/tokens/class-cod-verify-token-manager.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/orders/class-cod-verify-order-auto-cancel.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/confirmation/class-cod-verify-confirmation-handler.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/assets/class-cod-verify-assets.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/orders/class-cod-verify-order-initializer.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/orders/class-cod-verify-order-resend-handler.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/orders/class-cod-verify-order-manual-confirm-handler.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/orders/class-cod-verify-order-status-metabox.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/orders/class-cod-verify-order-confirmation-notice.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/links/class-cod-verify-link-manager.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/emails/class-cod-verify-emails.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/settings/class-cod-verify-settings.php';
 
 /**
  * Main plugin class.
  */
-class COV_Plugin {
+class COD_Verify_Plugin {
 
 	/**
 	 * Plugin loader.
 	 *
-	 * @var COV_Loader
+	 * @var COD_Verify_Loader
 	 */
-	private COV_Loader $loader;
+	private COD_Verify_Loader $loader;
 
 	/**
 	 * Runs the plugin.
@@ -41,7 +41,7 @@ class COV_Plugin {
 	 */
 	public function run(): void {
 
-		$this->loader = new COV_Loader();
+		$this->loader = new COD_Verify_Loader();
 
 		$this->define_hooks();
 
@@ -68,11 +68,11 @@ class COV_Plugin {
 		 */
 		$this->loader->add_action(
 			'wp_loaded',
-			new COV_Activator(),
+			new COD_Verify_Activator(),
 			'maybe_reschedule_pending_orders'
 		);
 
-		$order_status = new COV_Order_Status();
+		$order_status = new COD_Verify_Order_Status();
 
 		$this->loader->add_action(
 			'init',
@@ -86,17 +86,17 @@ class COV_Plugin {
 			'add_order_status'
 		);
 
-		$token_manager = new COV_Token_Manager();
+		$token_manager = new COD_Verify_Token_Manager();
 
-		// Order auto cancel — created before COV_Confirmation_Handler.
+		// Order auto cancel — created before COD_Verify_Confirmation_Handler.
 		// since the confirmation handler needs this exact instance.
 		// injected, to temporarily detach its status-changed listener.
 		// around the customer-confirmation transition.
-		$order_auto_cancel = new COV_Order_Auto_Cancel( $token_manager );
+		$order_auto_cancel = new COD_Verify_Order_Auto_Cancel( $token_manager );
 
-		$confirmation_handler = new COV_Confirmation_Handler( $token_manager, $order_auto_cancel );
+		$confirmation_handler = new COD_Verify_Confirmation_Handler( $token_manager, $order_auto_cancel );
 
-		$assets = new COV_Assets();
+		$assets = new COD_Verify_Assets();
 
 		/**
 		 * Handle customer confirmation requests before the theme template loads.
@@ -119,7 +119,7 @@ class COV_Plugin {
 			'enqueue_admin_assets'
 		);
 
-		$order_initializer = new COV_Order_Initializer( $token_manager );
+		$order_initializer = new COD_Verify_Order_Initializer( $token_manager );
 
 		$this->loader->add_action(
 			'woocommerce_checkout_order_processed',
@@ -129,7 +129,14 @@ class COV_Plugin {
 			3
 		);
 
-		$order_resend_handler = new COV_Order_Resend_Handler( $order_initializer );
+		// Checkout block / Store API orders never fire the classic hook above.
+		$this->loader->add_action(
+			'woocommerce_store_api_checkout_order_processed',
+			$order_initializer,
+			'initialize_store_api_order'
+		);
+
+		$order_resend_handler = new COD_Verify_Order_Resend_Handler( $order_initializer );
 
 		$this->loader->add_filter(
 			'woocommerce_order_actions',
@@ -139,12 +146,12 @@ class COV_Plugin {
 
 		// Order manual confirmation handler.
 		$this->loader->add_action(
-			'woocommerce_order_action_cov_resend_verification',
+			'woocommerce_order_action_cod_verify_resend_verification',
 			$order_resend_handler,
 			'handle_order_action'
 		);
 
-		$order_manual_confirm_handler = new COV_Order_Manual_Confirm_Handler( $token_manager, $order_auto_cancel );
+		$order_manual_confirm_handler = new COD_Verify_Order_Manual_Confirm_Handler( $token_manager, $order_auto_cancel );
 
 		$this->loader->add_filter(
 			'woocommerce_order_actions',
@@ -153,12 +160,12 @@ class COV_Plugin {
 		);
 
 		$this->loader->add_action(
-			'woocommerce_order_action_cov_manual_confirm',
+			'woocommerce_order_action_cod_verify_manual_confirm',
 			$order_manual_confirm_handler,
 			'handle_order_action'
 		);
 
-		$order_status_metabox = new COV_Order_Status_Metabox( $token_manager );
+		$order_status_metabox = new COD_Verify_Order_Status_Metabox( $token_manager );
 
 		$this->loader->add_action(
 			'add_meta_boxes',
@@ -166,7 +173,7 @@ class COV_Plugin {
 			'register_metabox'
 		);
 
-		$order_confirmation_notice = new COV_Order_Confirmation_Notice();
+		$order_confirmation_notice = new COD_Verify_Order_Confirmation_Notice();
 
 		$this->loader->add_action(
 			'woocommerce_before_thankyou',
@@ -175,7 +182,7 @@ class COV_Plugin {
 			10
 		);
 
-		$settings = new COV_Settings();
+		$settings = new COD_Verify_Settings();
 
 		$this->loader->add_action(
 			'admin_menu',
@@ -183,8 +190,15 @@ class COV_Plugin {
 			'register_admin_menu'
 		);
 
+		// Save settings before any admin output, so the post-save redirect works.
+		$this->loader->add_action(
+			'admin_init',
+			$settings,
+			'handle_save'
+		);
+
 		// Email.
-		$email = new COV_Emails();
+		$email = new COD_Verify_Emails();
 
 		$this->loader->add_filter(
 			'woocommerce_email_classes',
@@ -193,19 +207,19 @@ class COV_Plugin {
 		);
 
 		$this->loader->add_action(
-			'cov_customer_confirmation_ready',
+			'cod_verify_customer_confirmation_ready',
 			$email,
 			'trigger_customer_confirmation_email'
 		);
 
 		$this->loader->add_action(
-			'cov_customer_confirmation_ready',
+			'cod_verify_customer_confirmation_ready',
 			$email,
 			'trigger_merchant_awaiting_confirmation_email'
 		);
 
 		$this->loader->add_action(
-			'cov_order_confirmed',
+			'cod_verify_order_confirmed',
 			$email,
 			'trigger_order_confirmed_emails'
 		);
@@ -214,14 +228,14 @@ class COV_Plugin {
 		// not wired to trigger_merchant_awaiting_confirmation_email since.
 		// this is a merchant-initiated action.
 		$this->loader->add_action(
-			'cov_verification_link_resent',
+			'cod_verify_verification_link_resent',
 			$email,
 			'trigger_customer_confirmation_email'
 		);
 
 		// Order auto cancel hooks.
 		$this->loader->add_action(
-			COV_Helper::ACTION_CANCEL_ORDER,
+			COD_Verify_Helper::ACTION_CANCEL_ORDER,
 			$order_auto_cancel,
 			'auto_cancel_order'
 		);
@@ -235,7 +249,7 @@ class COV_Plugin {
 		);
 
 		$this->loader->add_action(
-			'cov_order_cancelled',
+			'cod_verify_order_cancelled',
 			$email,
 			'trigger_order_cancelled_emails'
 		);

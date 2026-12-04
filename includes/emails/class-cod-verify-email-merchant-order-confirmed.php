@@ -10,14 +10,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Merchant order confirmed email.
  */
-class COV_Email_Merchant_Order_Confirmed extends WC_Email {
+class COD_Verify_Email_Merchant_Order_Confirmed extends WC_Email {
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 
-		$this->id          = 'cov_merchant_order_confirmed';
+		$this->id          = 'cod_verify_merchant_order_confirmed';
 		$this->title       = __( 'Merchant Order Confirmed', 'cod-verify-for-woocommerce' );
 		$this->description = __(
 			'Email sent to the store owner after a customer successfully confirms a COD order.',
@@ -28,7 +28,7 @@ class COV_Email_Merchant_Order_Confirmed extends WC_Email {
 
 		$this->template_html  = 'emails/merchant-order-confirmed.php';
 		$this->template_plain = 'emails/plain/merchant-order-confirmed.php';
-		$this->template_base  = COV_PLUGIN_PATH . 'includes/templates/';
+		$this->template_base  = COD_VERIFY_PLUGIN_PATH . 'includes/templates/';
 
 		$this->subject = __(
 			'New COD Order Confirmed — Customer Verification Completed',
@@ -97,7 +97,7 @@ class COV_Email_Merchant_Order_Confirmed extends WC_Email {
 	 * Always report this email as enabled.
 	 *
 	 * Sending is controlled exclusively by this plugin's own Settings
-	 * page (see COV_Settings_General / COV_Emails), not by
+	 * page (see COD_Verify_Settings_General / COD_Verify_Emails), not by
 	 * WooCommerce's native per-email Enable/Disable toggle - this
 	 * override prevents that native toggle from creating a second,
 	 * conflicting on/off switch for the same email.

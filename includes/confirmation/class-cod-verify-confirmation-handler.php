@@ -12,14 +12,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Confirmation Handler class.
  */
-class COV_Confirmation_Handler {
+class COD_Verify_Confirmation_Handler {
 
 	/**
 	 * Token Manager instance.
 	 *
-	 * @var COV_Token_Manager
+	 * @var COD_Verify_Token_Manager
 	 */
-	private COV_Token_Manager $token_manager;
+	private COD_Verify_Token_Manager $token_manager;
 
 	/**
 	 * Order Auto Cancel instance.
@@ -30,19 +30,19 @@ class COV_Confirmation_Handler {
 	 * genuine customer confirmation never has its token metadata wiped
 	 * by the listener meant for external/manual status changes.
 	 *
-	 * @var COV_Order_Auto_Cancel
+	 * @var COD_Verify_Order_Auto_Cancel
 	 */
-	private COV_Order_Auto_Cancel $order_auto_cancel;
+	private COD_Verify_Order_Auto_Cancel $order_auto_cancel;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param COV_Token_Manager     $token_manager     Token manager instance.
-	 * @param COV_Order_Auto_Cancel $order_auto_cancel Order auto cancel instance.
+	 * @param COD_Verify_Token_Manager     $token_manager     Token manager instance.
+	 * @param COD_Verify_Order_Auto_Cancel $order_auto_cancel Order auto cancel instance.
 	 */
 	public function __construct(
-		COV_Token_Manager $token_manager,
-		COV_Order_Auto_Cancel $order_auto_cancel
+		COD_Verify_Token_Manager $token_manager,
+		COD_Verify_Order_Auto_Cancel $order_auto_cancel
 	) {
 
 		$this->token_manager     = $token_manager;
@@ -56,7 +56,7 @@ class COV_Confirmation_Handler {
 	 */
 	public function handle_confirmation_request(): void {
 
-		if ( ! COV_Helper::is_plugin_enabled() ) {
+		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
 			return;
 		}
 
@@ -71,16 +71,16 @@ class COV_Confirmation_Handler {
 		// WordPress nonce is not applicable. The secure verification
 		// token provides authentication for the request.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public verification URL uses the secure order token instead of a WordPress nonce.
-		if ( ! isset( $_GET['cov_order_id'], $_GET['cov_token'] ) ) {
+		if ( ! isset( $_GET['cod_verify_order_id'], $_GET['cod_verify_token'] ) ) {
 			return;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public verification URL uses the secure order token instead of a WordPress nonce.
-		$order_id = absint( $_GET['cov_order_id'] );
+		$order_id = absint( $_GET['cod_verify_order_id'] );
 
 		$token = sanitize_text_field(
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public verification URL uses the secure order token instead of a WordPress nonce.
-			wp_unslash( $_GET['cov_token'] )
+			wp_unslash( $_GET['cod_verify_token'] )
 		);
 
 		$order = wc_get_order( $order_id );
@@ -94,10 +94,10 @@ class COV_Confirmation_Handler {
 		// first, ahead of token mechanics: this is the authoritative
 		// signal for whether verification still applies at all, and
 		// covers a status change invalidating the token (see
-		// COV_Order_Auto_Cancel::handle_pending_confirmation_exit())
+		// COD_Verify_Order_Auto_Cancel::handle_pending_confirmation_exit())
 		// with an accurate, status-aware message rather than a generic
 		// "invalid token" result.
-		if ( COV_Helper::ORDER_STATUS_PENDING_CONFIRM !== $order->get_status() ) {
+		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM !== $order->get_status() ) {
 			$this->log_stale_link_note( $order );
 			$this->render_template( 'invalid_status', $order );
 		}
@@ -105,7 +105,10 @@ class COV_Confirmation_Handler {
 		// Validate the verification token.
 		$stored_token = $this->token_manager->get_token( $order );
 
-		if ( ! hash_equals( $stored_token, $token ) ) {
+		// An invalidated token is stored as an empty string, and
+		// hash_equals( '', '' ) is true - so reject empty values outright
+		// rather than relying on the expiry check further down.
+		if ( '' === $stored_token || '' === $token || ! hash_equals( $stored_token, $token ) ) {
 			$this->render_template( 'invalid_token', $order );
 		}
 
@@ -124,12 +127,12 @@ class COV_Confirmation_Handler {
 
 		// Store the confirmation timestamp.
 		$order->update_meta_data(
-			COV_Helper::META_CONFIRMED_AT,
+			COD_Verify_Helper::META_CONFIRMED_AT,
 			time()
 		);
 
 		$order->update_meta_data(
-			COV_Helper::META_CONFIRMED_VIA,
+			COD_Verify_Helper::META_CONFIRMED_VIA,
 			'link'
 		);
 
@@ -147,8 +150,8 @@ class COV_Confirmation_Handler {
 		// not an external/manual status change - so the generic exit
 		// listener (which invalidates the token for external changes)
 		// is temporarily detached around this specific call. This keeps
-		// _cov_token and _cov_token_expires intact as a record of what
-		// was actually used to confirm, while _cov_token_used remains
+		// _cod_verify_token and _cod_verify_token_expires intact as a record of what
+		// was actually used to confirm, while _cod_verify_token_used remains
 		// the sole, truthful signal that the customer confirmed.
 		remove_action(
 			'woocommerce_order_status_changed',
@@ -187,7 +190,7 @@ class COV_Confirmation_Handler {
 
 		// Notify other plugin components that the order has been confirmed.
 		do_action(
-			'cov_order_confirmed',
+			'cod_verify_order_confirmed',
 			$order
 		);
 
@@ -337,7 +340,7 @@ class COV_Confirmation_Handler {
 			add_action( 'wp_head', array( $this, 'output_noindex_meta' ), 1 );
 		}
 
-		require COV_PLUGIN_PATH . 'templates/confirmation-status.php';
+		require COD_VERIFY_PLUGIN_PATH . 'templates/confirmation-status.php';
 
 		exit;
 	}

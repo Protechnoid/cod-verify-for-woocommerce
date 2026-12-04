@@ -7,11 +7,17 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// This template fires WooCommerce's own email hooks (woocommerce_email_header,
+// woocommerce_email_order_details, etc.) so other extensions can add content,
+// exactly as WooCommerce's core email templates do. Those hook names belong to
+// WooCommerce and must not be prefixed.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+
 /**
  * Available template variables.
  *
  * @var WC_Order               $order
- * @var COV_Email_Confirmation $email
+ * @var COD_Verify_Email_Confirmation $email
  * @var string                $email_heading
  * @var string                $confirmation_url
  */
@@ -47,7 +53,7 @@ printf(
 		'This verification link expires in %s.',
 		'cod-verify-for-woocommerce'
 	),
-	esc_html( COV_Helper::get_token_lifetime_label() )
+	esc_html( COD_Verify_Helper::get_token_lifetime_label() )
 );
 
 echo "\n\n";

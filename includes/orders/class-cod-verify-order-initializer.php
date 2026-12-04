@@ -10,26 +10,28 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles COD order initialization.
  */
-class COV_Order_Initializer {
+class COD_Verify_Order_Initializer {
 
 	/**
 	 * Token manager instance.
 	 *
-	 * @var COV_Token_Manager
+	 * @var COD_Verify_Token_Manager
 	 */
-	private COV_Token_Manager $token_manager;
+	private COD_Verify_Token_Manager $token_manager;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param COV_Token_Manager $token_manager Token manager instance.
+	 * @param COD_Verify_Token_Manager $token_manager Token manager instance.
 	 */
-	public function __construct( COV_Token_Manager $token_manager ) {
+	public function __construct( COD_Verify_Token_Manager $token_manager ) {
 		$this->token_manager = $token_manager;
 	}
 
 	/**
-	 * Initialize a newly created WooCommerce order.
+	 * Initialize an order placed through the classic (shortcode) checkout.
+	 *
+	 * Hooked on woocommerce_checkout_order_processed.
 	 *
 	 * @param int      $order_id    Order ID.
 	 * @param array    $posted_data Checkout posted data.
@@ -37,9 +39,43 @@ class COV_Order_Initializer {
 	 *
 	 * @return void
 	 */
-	public function initialize_order( int $order_id, array $posted_data, WC_Order $order ) {
+	public function initialize_order( int $order_id, array $posted_data, WC_Order $order ): void {
 
-		if ( ! COV_Helper::is_plugin_enabled() ) {
+		$this->start_verification( $order );
+	}
+
+	/**
+	 * Initialize an order placed through the Checkout block / Store API.
+	 *
+	 * Hooked on woocommerce_store_api_checkout_order_processed, which the
+	 * block checkout fires instead of woocommerce_checkout_order_processed.
+	 * It runs after the Store API sets the order to Pending and before
+	 * payment is processed. Once the order is in Pending Confirmation,
+	 * WC_Order::needs_payment() returns false, so the Store API takes its
+	 * no-payment path and payment_complete() leaves the custom status in
+	 * place - the same behavior as the classic checkout.
+	 *
+	 * @param WC_Order $order WooCommerce order object.
+	 *
+	 * @return void
+	 */
+	public function initialize_store_api_order( WC_Order $order ): void {
+
+		$this->start_verification( $order );
+	}
+
+	/**
+	 * Put a new COD order into Pending Confirmation and notify listeners.
+	 *
+	 * Shared by the classic and block checkout entry points.
+	 *
+	 * @param WC_Order $order WooCommerce order object.
+	 *
+	 * @return void
+	 */
+	private function start_verification( WC_Order $order ): void {
+
+		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
 			return;
 		}
 
@@ -54,7 +90,7 @@ class COV_Order_Initializer {
 		$this->setup_verification_token( $order );
 
 		$order->update_status(
-			COV_Helper::ORDER_STATUS_PENDING_CONFIRM,
+			COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM,
 			__( 'Order awaiting customer verification.', 'cod-verify-for-woocommerce' )
 		);
 
@@ -67,7 +103,7 @@ class COV_Order_Initializer {
 		 * @param WC_Order $order WooCommerce order object.
 		 */
 		do_action(
-			'cov_customer_confirmation_ready',
+			'cod_verify_customer_confirmation_ready',
 			$order
 		);
 	}
@@ -95,11 +131,11 @@ class COV_Order_Initializer {
 	 */
 	public function resend_verification_link( WC_Order $order ): bool {
 
-		if ( ! COV_Helper::is_plugin_enabled() ) {
+		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
 			return false;
 		}
 
-		if ( COV_Helper::ORDER_STATUS_PENDING_CONFIRM !== $order->get_status() ) {
+		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM !== $order->get_status() ) {
 			return false;
 		}
 
@@ -115,14 +151,14 @@ class COV_Order_Initializer {
 		/**
 		 * Fires after an admin resends a COD order's verification link.
 		 *
-		 * Deliberately separate from cov_customer_confirmation_ready so
+		 * Deliberately separate from cod_verify_customer_confirmation_ready so
 		 * a resend only ever notifies the customer, never the merchant
 		 * "awaiting confirmation" listeners.
 		 *
 		 * @param WC_Order $order WooCommerce order object.
 		 */
 		do_action(
-			'cov_verification_link_resent',
+			'cod_verify_verification_link_resent',
 			$order
 		);
 
@@ -164,13 +200,13 @@ class COV_Order_Initializer {
 
 		$this->token_manager->reset_token_used( $order );
 
-		$expires_at = time() + COV_Helper::get_token_lifetime();
+		$expires_at = time() + COD_Verify_Helper::get_token_lifetime();
 
 		$this->token_manager->store_token_expiration( $order, $expires_at );
 
-		$hook  = COV_Helper::ACTION_CANCEL_ORDER;
+		$hook  = COD_Verify_Helper::ACTION_CANCEL_ORDER;
 		$args  = array( $order->get_id() );
-		$group = COV_Helper::ACTION_GROUP;
+		$group = COD_Verify_Helper::ACTION_GROUP;
 
 		as_unschedule_all_actions( $hook, $args, $group );
 
