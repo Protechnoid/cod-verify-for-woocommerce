@@ -111,6 +111,24 @@ class COD_Verify_Settings_Page {
 
 			<?php
 		}
+
+		// Read-only redirect indicator, same as 'saved' above.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect indicator; no state-changing action is performed.
+		$timeout_capped = isset( $_GET['timeout_capped'] ) ? sanitize_text_field( wp_unslash( $_GET['timeout_capped'] ) ) : '';
+
+		if ( '1' === $timeout_capped ) {
+			?>
+
+			<div class="notice notice-warning is-dismissible">
+
+				<p>
+					<?php esc_html_e( 'The verification timeout was reduced to the maximum of 7 days.', 'cod-verify-for-woocommerce' ); ?>
+				</p>
+
+			</div>
+
+			<?php
+		}
 	}
 
 	/**

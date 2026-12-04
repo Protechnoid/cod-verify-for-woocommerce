@@ -58,6 +58,14 @@ class COD_Verify_Helper {
 	const TIMEOUT_HOURS   = 'hours';
 
 	/**
+	 * Longest allowed verification timeout: 7 days, expressed in each
+	 * unit. Keeps a typo (e.g. a value in seconds entered as hours) from
+	 * holding orders in Pending Confirmation for months.
+	 */
+	const MAX_TIMEOUT_MINUTES = 10080;
+	const MAX_TIMEOUT_HOURS   = 168;
+
+	/**
 	 * Admin page slug.
 	 */
 	const PAGE_SETTINGS = 'cod-verify-settings';
@@ -112,6 +120,25 @@ class COD_Verify_Helper {
 	}
 
 	/**
+	 * Keep a timeout value between 1 and the 7-day maximum for its unit.
+	 *
+	 * Unknown units are treated as hours, matching get_token_lifetime().
+	 *
+	 * @param int    $value Timeout value.
+	 * @param string $unit  Timeout unit (minutes or hours).
+	 *
+	 * @return int
+	 */
+	public static function clamp_timeout( int $value, string $unit ): int {
+
+		$max = self::TIMEOUT_MINUTES === $unit
+			? self::MAX_TIMEOUT_MINUTES
+			: self::MAX_TIMEOUT_HOURS;
+
+		return min( max( 1, $value ), $max );
+	}
+
+	/**
 	 * Get the token lifetime in seconds.
 	 *
 	 * @return int
@@ -120,8 +147,8 @@ class COD_Verify_Helper {
 
 		$settings = self::get_general_settings();
 
-		$value = max( 1, absint( $settings['timeout'] ) );
 		$unit  = sanitize_key( $settings['timeout_unit'] );
+		$value = self::clamp_timeout( absint( $settings['timeout'] ), $unit );
 
 		switch ( $unit ) {
 
@@ -144,8 +171,8 @@ class COD_Verify_Helper {
 
 		$settings = self::get_general_settings();
 
-		$value = max( 1, absint( $settings['timeout'] ) );
 		$unit  = sanitize_key( $settings['timeout_unit'] );
+		$value = self::clamp_timeout( absint( $settings['timeout'] ), $unit );
 
 		$labels = array(
 			self::TIMEOUT_MINUTES => _n(

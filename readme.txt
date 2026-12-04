@@ -17,19 +17,20 @@ Reduce fake and abandoned Cash on Delivery orders by requiring customers to veri
 
 COD Verify for WooCommerce adds a simple verification step to Cash on Delivery (COD) orders, so store owners can filter out fake, mistyped, or abandoned COD orders before they reach fulfilment.
 
-When a customer places a COD order, the order is held in a **Pending Confirmation** status instead of moving straight to Processing. The customer receives an email with a secure verification link. If they click it within your chosen time limit, the order moves to Processing as normal. If they don't, the order is automatically cancelled — no manual cleanup required.
+When a customer places a COD order, the order is held in a **Pending Confirmation** status instead of moving straight to Processing. The customer receives an email with a secure verification link. If they open it and press **Confirm my order** within your chosen time limit, the order moves to Processing as normal. If they don't, the order is automatically cancelled — no manual cleanup required.
 
 = How it works =
 
 1. Customer places a Cash on Delivery order.
 2. The order is moved to **Pending Confirmation** and a verification email is sent.
-3. The customer clicks the link in the email to confirm the order is genuinely theirs.
+3. The customer opens the link in the email and presses **Confirm my order** to confirm the order is genuinely theirs.
 4. Confirmed orders move to **Processing**. Orders left unconfirmed past your timeout are automatically cancelled.
 
 = Key features =
 
 * Automatic Pending Confirmation status for COD orders, separate from your normal order flow.
-* Secure, single-use verification links with a configurable expiry (minutes or hours).
+* Secure, single-use verification links with a configurable expiry (minutes or hours, up to 7 days).
+* Confirmation needs a button press on the verification page, so email security scanners that automatically open links (such as Outlook Safe Links) can't confirm orders on the customer's behalf.
 * Automatic cancellation of unconfirmed orders via WooCommerce's Action Scheduler — no cron plugin needed.
 * **Resend verification link** — merchants can resend a fresh link to the customer directly from the order screen if the original wasn't received or has expired.
 * **Manual confirmation override** — if a customer confirms by phone, WhatsApp, or another channel outside the plugin, the merchant can confirm the order on their behalf with one click, keeping a clear record that it was merchant-verified rather than customer-verified.

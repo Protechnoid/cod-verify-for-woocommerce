@@ -50,6 +50,8 @@ class COD_Verify_Settings_General implements COD_Verify_Settings_Tab_Interface {
 			)
 			: array();
 
+		$submitted_timeout = isset( $settings['timeout'] ) ? (int) $settings['timeout'] : 0;
+
 		// Validate and normalize settings.
 		$settings = $this->sanitize( $settings );
 
@@ -59,13 +61,20 @@ class COD_Verify_Settings_General implements COD_Verify_Settings_Tab_Interface {
 			$settings
 		);
 
+		$redirect_args = array(
+			'page'  => COD_Verify_Helper::PAGE_SETTINGS,
+			'tab'   => $this->get_slug(),
+			'saved' => '1',
+		);
+
+		// Tell the merchant when their timeout was reduced to the maximum.
+		if ( $submitted_timeout > $settings['timeout'] ) {
+			$redirect_args['timeout_capped'] = '1';
+		}
+
 		wp_safe_redirect(
 			add_query_arg(
-				array(
-					'page'  => COD_Verify_Helper::PAGE_SETTINGS,
-					'tab'   => $this->get_slug(),
-					'saved' => '1',
-				),
+				$redirect_args,
 				admin_url( 'admin.php' )
 			)
 		);
@@ -81,10 +90,6 @@ class COD_Verify_Settings_General implements COD_Verify_Settings_Tab_Interface {
 	 */
 	public function sanitize( array $settings ): array {
 
-		$timeout = isset( $settings['timeout'] )
-			? max( 1, (int) $settings['timeout'] )
-			: 6;
-
 		$allowed_units = array(
 			COD_Verify_Helper::TIMEOUT_MINUTES,
 			COD_Verify_Helper::TIMEOUT_HOURS,
@@ -94,6 +99,11 @@ class COD_Verify_Settings_General implements COD_Verify_Settings_Tab_Interface {
 			&& in_array( $settings['timeout_unit'], $allowed_units, true )
 				? $settings['timeout_unit']
 				: COD_Verify_Helper::TIMEOUT_HOURS;
+
+		// Between 1 and the 7-day maximum for the chosen unit.
+		$timeout = isset( $settings['timeout'] )
+			? COD_Verify_Helper::clamp_timeout( (int) $settings['timeout'], $timeout_unit )
+			: 6;
 
 		return array(
 			'enabled'                  => ! empty( $settings['enabled'] ) ? 1 : 0,
@@ -370,7 +380,7 @@ class COD_Verify_Settings_General implements COD_Verify_Settings_Tab_Interface {
 		<p class="description">
 			<?php
 			esc_html_e(
-				'Set how long customers have to confirm their Cash on Delivery (COD) order before it is automatically cancelled.',
+				'Set how long customers have to confirm their Cash on Delivery (COD) order before it is automatically cancelled. Maximum: 7 days (168 hours or 10,080 minutes).',
 				'cod-verify-for-woocommerce'
 			);
 			?>

@@ -35,6 +35,14 @@ class COD_Verify_Confirmation_Handler {
 	private COD_Verify_Order_Auto_Cancel $order_auto_cancel;
 
 	/**
+	 * Heading of the status page being rendered, used for the browser
+	 * tab / document title.
+	 *
+	 * @var string
+	 */
+	private string $page_title = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param COD_Verify_Token_Manager     $token_manager     Token manager instance.
@@ -122,6 +130,15 @@ class COD_Verify_Confirmation_Handler {
 			$this->render_template( 'expired', $order );
 		}
 
+		// Opening the link only shows a "Confirm my order" page; the order
+		// is confirmed when the customer submits that form. Email security
+		// scanners (e.g. Outlook Safe Links) open every link in a message
+		// automatically - confirming on a plain GET would let them confirm
+		// orders the customer never verified.
+		if ( ! $this->is_confirm_submission( $order ) ) {
+			$this->render_template( 'confirm_prompt', $order );
+		}
+
 		// Mark the verification token as used.
 		$this->token_manager->mark_token_used( $order );
 
@@ -197,6 +214,33 @@ class COD_Verify_Confirmation_Handler {
 		$this->render_template(
 			'success',
 			$order
+		);
+	}
+
+	/**
+	 * Whether the current request is the customer submitting the
+	 * "Confirm my order" form for this order.
+	 *
+	 * The secure order token in the URL is what authenticates the
+	 * customer; the nonce only guards the form itself. A missing or
+	 * stale nonce (e.g. the page was left open for a day) simply shows
+	 * the confirmation page again with a fresh form.
+	 *
+	 * @param WC_Order $order Order being confirmed.
+	 *
+	 * @return bool
+	 */
+	private function is_confirm_submission( WC_Order $order ): bool {
+
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
+
+		if ( 'POST' !== $method || empty( $_POST['cod_verify_confirm'] ) || empty( $_POST['cod_verify_confirm_nonce'] ) ) {
+			return false;
+		}
+
+		return (bool) wp_verify_nonce(
+			sanitize_text_field( wp_unslash( $_POST['cod_verify_confirm_nonce'] ) ),
+			'cod_verify_confirm_' . $order->get_id()
 		);
 	}
 
@@ -324,9 +368,26 @@ class COD_Verify_Confirmation_Handler {
 				$message    = __( 'This verification link has expired.', 'cod-verify-for-woocommerce' );
 				$icon       = 'error';
 				break;
+
+			case 'confirm_prompt':
+				$page_title = __( 'Confirm Your Order', 'cod-verify-for-woocommerce' );
+				$message    = __( 'Please confirm that you placed this Cash on Delivery order. We will start processing it as soon as you confirm.', 'cod-verify-for-woocommerce' );
+				$icon       = 'info';
+				break;
 		}
 
+		// Read by the template: show the confirmation form instead of the
+		// "Continue Shopping" button.
+		$show_confirm_form = 'confirm_prompt' === $status && $order instanceof WC_Order;
+
 		nocache_headers();
+
+		// Ask page-caching plugins (WP Rocket, LiteSpeed Cache, W3 Total
+		// Cache, etc.) not to cache this page - it is unique per order and
+		// its content depends on the order's current state.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant read by caching plugins.
+		}
 
 		// Rank Math and Yoast render their own robots meta tag independently
 		// of WordPress core, so we redirect their output to noindex/nofollow
@@ -340,9 +401,53 @@ class COD_Verify_Confirmation_Handler {
 			add_action( 'wp_head', array( $this, 'output_noindex_meta' ), 1 );
 		}
 
+		// Use the status heading as the document title. The URL is the
+		// home page plus query args, so without this the browser tab
+		// would just show the site's home page title. Rank Math and Yoast
+		// build their own <title>, so they're filtered too.
+		$this->page_title = $page_title;
+
+		add_filter( 'document_title_parts', array( $this, 'filter_document_title_parts' ), 999 );
+		add_filter( 'rank_math/frontend/title', array( $this, 'filter_seo_plugin_title' ), 999 );
+		add_filter( 'wpseo_title', array( $this, 'filter_seo_plugin_title' ), 999 );
+
 		require COD_VERIFY_PLUGIN_PATH . 'templates/confirmation-status.php';
 
 		exit;
+	}
+
+	/**
+	 * Set the core document title to "{status heading} - {site name}".
+	 *
+	 * @param array $parts Document title parts.
+	 *
+	 * @return array
+	 */
+	public function filter_document_title_parts( $parts ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Required by the filter signature; the parts are replaced entirely.
+
+		return array(
+			'title' => $this->page_title,
+			'site'  => get_bloginfo( 'name', 'display' ),
+		);
+	}
+
+	/**
+	 * Replace the title Rank Math / Yoast would output with
+	 * "{status heading} {separator} {site name}".
+	 *
+	 * @return string
+	 */
+	public function filter_seo_plugin_title(): string {
+
+		/** This filter is documented in wp-includes/general-template.php */
+		$separator = apply_filters( 'document_title_separator', '-' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, applied here exactly as WordPress core does.
+
+		return sprintf(
+			'%1$s %2$s %3$s',
+			$this->page_title,
+			$separator,
+			get_bloginfo( 'name', 'display' )
+		);
 	}
 
 	/**
