@@ -7,6 +7,7 @@
  * @var WC_Order $order
  * @var string   $email_heading
  * @var WC_Email $email
+ * @var bool     $confirmed_by_admin Whether an admin confirmed the order on the customer's behalf.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,18 +22,25 @@ defined( 'ABSPATH' ) || exit;
 <?php echo esc_html( $email_heading ); ?>
 
 
-<?php esc_html_e( 'A new Cash on Delivery order has been successfully confirmed by the customer.', 'cod-verify-for-woocommerce' ); ?>
-
-
 <?php
-printf(
+if ( ! empty( $confirmed_by_admin ) ) {
+
+	$cod_verify_intro = __( 'A Cash on Delivery order has been confirmed by an admin on the customer\'s behalf.', 'cod-verify-for-woocommerce' );
+
 	/* translators: %s: order number */
-	esc_html__(
-		'Order #%s has completed customer verification and is now being processed.',
-		'cod-verify-for-woocommerce'
-	),
-	esc_html( $order->get_order_number() )
-);
+	$cod_verify_detail = __( 'Order #%s was confirmed manually (verification received outside the verification link, e.g. by phone or WhatsApp) and is now being processed.', 'cod-verify-for-woocommerce' );
+
+} else {
+
+	$cod_verify_intro = __( 'A new Cash on Delivery order has been successfully confirmed by the customer.', 'cod-verify-for-woocommerce' );
+
+	/* translators: %s: order number */
+	$cod_verify_detail = __( 'Order #%s has completed customer verification and is now being processed.', 'cod-verify-for-woocommerce' );
+}
+
+echo esc_html( $cod_verify_intro ) . "\n\n\n";
+
+printf( esc_html( $cod_verify_detail ), esc_html( $order->get_order_number() ) );
 ?>
 
 

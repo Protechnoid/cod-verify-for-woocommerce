@@ -8,6 +8,7 @@
  * @var string $message
  * @var string $icon
  * @var WC_Order|null $order
+ * @var bool $show_confirm_form Whether to show the "Confirm my order" form.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -192,18 +193,68 @@ if ( $cod_verify_is_block_theme ) {
 
 				<?php endif; ?>
 
+				<?php if ( ! empty( $show_confirm_form ) ) : ?>
+
+					<div class="cod-verify-order-row">
+
+						<span class="cod-verify-label">
+							<?php esc_html_e( 'Order Total', 'cod-verify-for-woocommerce' ); ?>
+						</span>
+
+						<span class="cod-verify-value">
+							<?php echo wp_kses_post( $order->get_formatted_order_total() ); ?>
+						</span>
+
+					</div>
+
+					<div class="cod-verify-order-row">
+
+						<span class="cod-verify-label">
+							<?php esc_html_e( 'Payment', 'cod-verify-for-woocommerce' ); ?>
+						</span>
+
+						<span class="cod-verify-value">
+							<?php echo esc_html( $order->get_payment_method_title() ); ?>
+						</span>
+
+					</div>
+
+				<?php endif; ?>
+
 			</div>
 
 		<?php endif; ?>
 
-		<a
-			class="cod-verify-button"
-			href="<?php echo esc_url( home_url() ); ?>"
-		>
+		<?php if ( ! empty( $show_confirm_form ) ) : ?>
 
-			<?php esc_html_e( 'Continue Shopping', 'cod-verify-for-woocommerce' ); ?>
+			<form
+				method="post"
+				class="cod-verify-confirm-form"
+				action="<?php echo esc_url( COD_Verify_Link_Manager::get_confirmation_url( $order ) ); ?>"
+			>
 
-		</a>
+				<?php wp_nonce_field( 'cod_verify_confirm_' . $order->get_id(), 'cod_verify_confirm_nonce' ); ?>
+
+				<input type="hidden" name="cod_verify_confirm" value="1" />
+
+				<button type="submit" class="cod-verify-button">
+					<?php esc_html_e( 'Confirm my order', 'cod-verify-for-woocommerce' ); ?>
+				</button>
+
+			</form>
+
+		<?php else : ?>
+
+			<a
+				class="cod-verify-button"
+				href="<?php echo esc_url( home_url() ); ?>"
+			>
+
+				<?php esc_html_e( 'Continue Shopping', 'cod-verify-for-woocommerce' ); ?>
+
+			</a>
+
+		<?php endif; ?>
 
 	</div>
 

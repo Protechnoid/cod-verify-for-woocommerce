@@ -20,7 +20,7 @@ class COD_Verify_Email_Merchant_Order_Confirmed extends WC_Email {
 		$this->id          = 'cod_verify_merchant_order_confirmed';
 		$this->title       = __( 'Merchant Order Confirmed', 'cod-verify-for-woocommerce' );
 		$this->description = __(
-			'Email sent to the store owner after a customer successfully confirms a COD order.',
+			'Email sent to the store owner after a COD order is confirmed, either by the customer via the verification link or by an admin on the customer\'s behalf.',
 			'cod-verify-for-woocommerce'
 		);
 
@@ -127,6 +127,84 @@ class COD_Verify_Email_Merchant_Order_Confirmed extends WC_Email {
 	}
 
 	/**
+	 * Whether the current order was confirmed by an admin on the
+	 * customer's behalf (Order actions > Confirm order), rather than by
+	 * the customer clicking the verification link.
+	 *
+	 * @return bool
+	 */
+	private function is_confirmed_by_admin(): bool {
+
+		return $this->object instanceof WC_Order
+			&& 'admin' === $this->object->get_meta( COD_Verify_Helper::META_CONFIRMED_VIA );
+	}
+
+	/**
+	 * Whether the merchant saved their own value for a setting (subject
+	 * or heading) under WooCommerce > Settings > Emails.
+	 *
+	 * Reads the stored option directly: WC_Settings_API::get_option()
+	 * caches the first default it is given on the object, so it can't be
+	 * used to tell "customized" apart from "default" when the same email
+	 * object sends for several orders in one request.
+	 *
+	 * @param string $key Setting key.
+	 *
+	 * @return bool
+	 */
+	private function is_setting_customized( string $key ): bool {
+
+		$stored = get_option( $this->get_option_key(), array() );
+
+		return is_array( $stored ) && isset( $stored[ $key ] ) && '' !== trim( (string) $stored[ $key ] );
+	}
+
+	/**
+	 * Get the email subject, worded for who confirmed the order.
+	 *
+	 * An admin confirmation gets its own subject unless the merchant has
+	 * customized the subject in WooCommerce's email settings.
+	 *
+	 * @return string
+	 */
+	public function get_subject() {
+
+		if ( $this->is_confirmed_by_admin() && ! $this->is_setting_customized( 'subject' ) ) {
+
+			/** This filter is documented in woocommerce/includes/emails/class-wc-email.php */
+			return apply_filters(
+				'woocommerce_email_subject_' . $this->id, // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own per-email subject filter, applied as WC_Email does.
+				$this->format_string( __( 'COD Order Confirmed by Admin', 'cod-verify-for-woocommerce' ) ),
+				$this->object,
+				$this
+			);
+		}
+
+		return parent::get_subject();
+	}
+
+	/**
+	 * Get the email heading, worded for who confirmed the order.
+	 *
+	 * @return string
+	 */
+	public function get_heading() {
+
+		if ( $this->is_confirmed_by_admin() && ! $this->is_setting_customized( 'heading' ) ) {
+
+			/** This filter is documented in woocommerce/includes/emails/class-wc-email.php */
+			return apply_filters(
+				'woocommerce_email_heading_' . $this->id, // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own per-email heading filter, applied as WC_Email does.
+				$this->format_string( __( 'COD Order Confirmed by Admin', 'cod-verify-for-woocommerce' ) ),
+				$this->object,
+				$this
+			);
+		}
+
+		return parent::get_heading();
+	}
+
+	/**
 	 * Get template arguments.
 	 *
 	 * @return array
@@ -134,9 +212,10 @@ class COD_Verify_Email_Merchant_Order_Confirmed extends WC_Email {
 	protected function get_template_args(): array {
 
 		return array(
-			'order'         => $this->object,
-			'email_heading' => $this->get_heading(),
-			'email'         => $this,
+			'order'              => $this->object,
+			'email_heading'      => $this->get_heading(),
+			'email'              => $this,
+			'confirmed_by_admin' => $this->is_confirmed_by_admin(),
 		);
 	}
 
