@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Assets class.
  */
-class COV_Assets {
+class COD_Verify_Assets {
 
 	/**
 	 * Enqueue frontend assets.
@@ -24,15 +24,15 @@ class COV_Assets {
 		// These public query parameters identify the verification page.
 		// No nonce is applicable because this is a customer-facing email link.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public verification URLs use the secure order token instead of a WordPress nonce.
-		if ( ! isset( $_GET['cov_order_id'], $_GET['cov_token'] ) ) {
+		if ( ! isset( $_GET['cod_verify_order_id'], $_GET['cod_verify_token'] ) ) {
 			return;
 		}
 
 		wp_enqueue_style(
-			'cov-confirmation-status',
-			COV_PLUGIN_URL . 'assets/css/confirmation-status.css',
+			'cod-verify-confirmation-status',
+			COD_VERIFY_PLUGIN_URL . 'assets/css/confirmation-status.css',
 			array(),
-			COV_VERSION
+			COD_VERIFY_VERSION
 		);
 	}
 
@@ -45,15 +45,15 @@ class COV_Assets {
 
 		$screen = get_current_screen();
 
-		if ( ! $screen || 'toplevel_page_' . COV_Helper::PAGE_SETTINGS !== $screen->id ) {
+		if ( ! $screen || 'toplevel_page_' . COD_Verify_Helper::PAGE_SETTINGS !== $screen->id ) {
 			return;
 		}
 
 		wp_enqueue_style(
-			'cov-admin',
-			COV_PLUGIN_URL . 'assets/css/admin.css',
+			'cod-verify-admin',
+			COD_VERIFY_PLUGIN_URL . 'assets/css/admin.css',
 			array(),
-			COV_VERSION
+			COD_VERIFY_VERSION
 		);
 	}
 }

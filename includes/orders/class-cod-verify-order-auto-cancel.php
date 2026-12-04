@@ -10,21 +10,21 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles automatic cancellation scheduling and cleanup.
  */
-class COV_Order_Auto_Cancel {
+class COD_Verify_Order_Auto_Cancel {
 
 	/**
 	 * Token manager instance.
 	 *
-	 * @var COV_Token_Manager
+	 * @var COD_Verify_Token_Manager
 	 */
-	private COV_Token_Manager $token_manager;
+	private COD_Verify_Token_Manager $token_manager;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param COV_Token_Manager $token_manager Token manager instance.
+	 * @param COD_Verify_Token_Manager $token_manager Token manager instance.
 	 */
-	public function __construct( COV_Token_Manager $token_manager ) {
+	public function __construct( COD_Verify_Token_Manager $token_manager ) {
 
 		$this->token_manager = $token_manager;
 	}
@@ -38,7 +38,7 @@ class COV_Order_Auto_Cancel {
 	 */
 	public function auto_cancel_order( int $order_id ): void {
 
-		if ( ! COV_Helper::is_plugin_enabled() ) {
+		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
 			return;
 		}
 
@@ -48,20 +48,20 @@ class COV_Order_Auto_Cancel {
 			return;
 		}
 
-		if ( COV_Helper::ORDER_STATUS_PENDING_CONFIRM !== $order->get_status() ) {
+		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM !== $order->get_status() ) {
 			return;
 		}
 
 		$order->update_meta_data(
-			COV_Helper::META_CANCELLED_VIA,
+			COD_Verify_Helper::META_CANCELLED_VIA,
 			'auto_cancel'
 		);
 
 		$order->save();
 
 		// Detach the generic exit-listener around this transition,
-		// same reason COV_Confirmation_Handler and
-		// COV_Order_Manual_Confirm_Handler do: this is the plugin's
+		// same reason COD_Verify_Confirmation_Handler and
+		// COD_Verify_Order_Manual_Confirm_Handler do: this is the plugin's
 		// own deliberate cancellation (timeout reached), not an
 		// external/manual status change, so it sets its own
 		// META_CANCELLED_VIA signal explicitly below rather than
@@ -105,7 +105,7 @@ class COV_Order_Auto_Cancel {
 		$this->token_manager->invalidate_token( $order );
 
 		do_action(
-			'cov_order_cancelled',
+			'cod_verify_order_cancelled',
 			$order
 		);
 	}
@@ -116,7 +116,7 @@ class COV_Order_Auto_Cancel {
 	 *
 	 * Safe to call even when nothing is scheduled. Shared by
 	 * handle_pending_confirmation_exit() (external/manual status
-	 * changes) and COV_Confirmation_Handler (the customer's own
+	 * changes) and COD_Verify_Confirmation_Handler (the customer's own
 	 * successful confirmation) - both need the stale job cleaned up,
 	 * but only the former should also invalidate the token.
 	 *
@@ -127,9 +127,9 @@ class COV_Order_Auto_Cancel {
 	public function unschedule_auto_cancel( int $order_id ): void {
 
 		as_unschedule_all_actions(
-			COV_Helper::ACTION_CANCEL_ORDER,
+			COD_Verify_Helper::ACTION_CANCEL_ORDER,
 			array( $order_id ),
-			COV_Helper::ACTION_GROUP
+			COD_Verify_Helper::ACTION_GROUP
 		);
 	}
 
@@ -174,11 +174,11 @@ class COV_Order_Auto_Cancel {
 		WC_Order $order
 	): void {
 
-		if ( COV_Helper::ORDER_STATUS_PENDING_CONFIRM !== $from ) {
+		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM !== $from ) {
 			return;
 		}
 
-		if ( COV_Helper::ORDER_STATUS_PENDING_CONFIRM === $to ) {
+		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM === $to ) {
 			return;
 		}
 
@@ -187,7 +187,7 @@ class COV_Order_Auto_Cancel {
 		$this->token_manager->invalidate_token( $order );
 
 		$order->update_meta_data(
-			COV_Helper::META_CANCELLED_VIA,
+			COD_Verify_Helper::META_CANCELLED_VIA,
 			'external'
 		);
 

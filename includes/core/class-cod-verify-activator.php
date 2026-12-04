@@ -7,12 +7,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once COV_PLUGIN_PATH . 'includes/tokens/class-cov-token-manager.php';
+require_once COD_VERIFY_PLUGIN_PATH . 'includes/tokens/class-cod-verify-token-manager.php';
 
 /**
  * Handles plugin activation.
  */
-class COV_Activator {
+class COD_Verify_Activator {
 
 	/**
 	 * Activate the plugin.
@@ -28,7 +28,7 @@ class COV_Activator {
 	 */
 	public static function activate(): void {
 
-		update_option( COV_Helper::OPTION_RESCHEDULE_FLAG, 1 );
+		update_option( COD_Verify_Helper::OPTION_RESCHEDULE_FLAG, 1 );
 	}
 
 	/**
@@ -46,7 +46,7 @@ class COV_Activator {
 	 */
 	public static function maybe_reschedule_pending_orders(): void {
 
-		if ( ! get_option( COV_Helper::OPTION_RESCHEDULE_FLAG ) ) {
+		if ( ! get_option( COD_Verify_Helper::OPTION_RESCHEDULE_FLAG ) ) {
 			return;
 		}
 
@@ -54,16 +54,16 @@ class COV_Activator {
 			return;
 		}
 
-		delete_option( COV_Helper::OPTION_RESCHEDULE_FLAG );
+		delete_option( COD_Verify_Helper::OPTION_RESCHEDULE_FLAG );
 
 		$orders = wc_get_orders(
 			array(
-				'status' => COV_Helper::ORDER_STATUS_PENDING_CONFIRM,
+				'status' => COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM,
 				'limit'  => -1,
 			)
 		);
 
-		$token_manager = new COV_Token_Manager();
+		$token_manager = new COD_Verify_Token_Manager();
 
 		foreach ( $orders as $order ) {
 
@@ -73,7 +73,7 @@ class COV_Activator {
 
 			$order_id = $order->get_id();
 
-			if ( as_has_scheduled_action( COV_Helper::ACTION_CANCEL_ORDER, array( $order_id ), COV_Helper::ACTION_GROUP ) ) {
+			if ( as_has_scheduled_action( COD_Verify_Helper::ACTION_CANCEL_ORDER, array( $order_id ), COD_Verify_Helper::ACTION_GROUP ) ) {
 				continue;
 			}
 
@@ -90,9 +90,9 @@ class COV_Activator {
 
 			as_schedule_single_action(
 				$timestamp,
-				COV_Helper::ACTION_CANCEL_ORDER,
+				COD_Verify_Helper::ACTION_CANCEL_ORDER,
 				array( $order_id ),
-				COV_Helper::ACTION_GROUP,
+				COD_Verify_Helper::ACTION_GROUP,
 			);
 		}
 	}

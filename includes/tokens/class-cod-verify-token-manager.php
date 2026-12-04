@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles verification token operations.
  */
-class COV_Token_Manager {
+class COD_Verify_Token_Manager {
 
 	/**
 	 * Generate a secure verification token.
@@ -33,7 +33,7 @@ class COV_Token_Manager {
 	public function store_token( WC_Order $order, string $token ): void {
 
 		$order->update_meta_data(
-			COV_Helper::META_TOKEN,
+			COD_Verify_Helper::META_TOKEN,
 			$token
 		);
 
@@ -49,7 +49,7 @@ class COV_Token_Manager {
 	 */
 	public function get_token( WC_Order $order ): string {
 
-		return (string) $order->get_meta( COV_Helper::META_TOKEN );
+		return (string) $order->get_meta( COD_Verify_Helper::META_TOKEN );
 	}
 
 	/**
@@ -63,7 +63,7 @@ class COV_Token_Manager {
 	public function store_token_expiration( WC_Order $order, int $expires_at ): void {
 
 		$order->update_meta_data(
-			COV_Helper::META_TOKEN_EXPIRES,
+			COD_Verify_Helper::META_TOKEN_EXPIRES,
 			$expires_at
 		);
 
@@ -79,7 +79,7 @@ class COV_Token_Manager {
 	 */
 	public function get_token_expiration( WC_Order $order ): int {
 
-		return (int) $order->get_meta( COV_Helper::META_TOKEN_EXPIRES );
+		return (int) $order->get_meta( COD_Verify_Helper::META_TOKEN_EXPIRES );
 	}
 
 	/**
@@ -104,7 +104,7 @@ class COV_Token_Manager {
 	public function mark_token_used( WC_Order $order ): void {
 
 		$order->update_meta_data(
-			COV_Helper::META_TOKEN_USED,
+			COD_Verify_Helper::META_TOKEN_USED,
 			1
 		);
 
@@ -130,7 +130,7 @@ class COV_Token_Manager {
 	public function reset_token_used( WC_Order $order ): void {
 
 		$order->update_meta_data(
-			COV_Helper::META_TOKEN_USED,
+			COD_Verify_Helper::META_TOKEN_USED,
 			0
 		);
 
@@ -146,7 +146,7 @@ class COV_Token_Manager {
 	 */
 	public function is_token_used( WC_Order $order ): bool {
 
-		return (bool) $order->get_meta( COV_Helper::META_TOKEN_USED );
+		return (bool) $order->get_meta( COD_Verify_Helper::META_TOKEN_USED );
 	}
 
 	/**
@@ -169,12 +169,12 @@ class COV_Token_Manager {
 	public function invalidate_token( WC_Order $order ): void {
 
 		$order->update_meta_data(
-			COV_Helper::META_TOKEN,
+			COD_Verify_Helper::META_TOKEN,
 			''
 		);
 
 		$order->update_meta_data(
-			COV_Helper::META_TOKEN_EXPIRES,
+			COD_Verify_Helper::META_TOKEN_EXPIRES,
 			0
 		);
 

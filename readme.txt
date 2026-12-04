@@ -7,7 +7,7 @@ Requires PHP: 8.0
 Stable tag: 1.0.0
 Requires Plugins: woocommerce
 WC requires at least: 8.0
-WC tested up to: 10.9
+WC tested up to: 11.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,10 +86,10 @@ For help with COD Verify for WooCommerce, please use the [WordPress.org support 
 
 == Screenshots ==
 
-1. [FILL IN once you have the actual screenshot: e.g. "The COD Verify settings page, showing the verification timeout and email notification options."]
-2. [FILL IN: e.g. "The customer-facing verification email with the confirmation link."]
-3. [FILL IN: e.g. "The COD Verification status box shown on the WooCommerce order edit screen."]
-4. [FILL IN: e.g. "Resend and manual confirmation actions available in the Order Actions dropdown."]
+1. Settings page with the verification timeout and email notification options.
+2. Verification email sent to the customer with the confirmation link.
+3. COD Verification status box on the WooCommerce order edit screen.
+4. Resend and manual confirmation actions in the Order actions dropdown.
 
 == Changelog ==
 

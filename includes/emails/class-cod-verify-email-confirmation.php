@@ -1,6 +1,6 @@
 <?php
 /**
- * Customer Order Confirmed Email.
+ * Customer Confirmation Email.
  *
  * @package COD_Verify_For_WooCommerce
  */
@@ -8,35 +8,35 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Customer order confirmed email.
+ * Customer confirmation email.
  */
-class COV_Email_Customer_Order_Confirmed extends WC_Email {
+class COD_Verify_Email_Confirmation extends WC_Email {
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 
-		$this->id          = 'cov_customer_order_confirmed';
-		$this->title       = __( 'Customer Order Confirmed', 'cod-verify-for-woocommerce' );
+		$this->id          = 'cod_verify_customer_confirmation';
+		$this->title       = __( 'Customer Confirmation', 'cod-verify-for-woocommerce' );
 		$this->description = __(
-			'Email sent to the customer after successfully confirming a COD order.',
+			'Email sent to customers requesting COD order confirmation.',
 			'cod-verify-for-woocommerce'
 		);
 
 		$this->customer_email = true;
 
-		$this->template_html  = 'emails/customer-order-confirmed.php';
-		$this->template_plain = 'emails/plain/customer-order-confirmed.php';
-		$this->template_base  = COV_PLUGIN_PATH . 'includes/templates/';
+		$this->template_html  = 'emails/customer-confirmation.php';
+		$this->template_plain = 'emails/plain/customer-confirmation.php';
+		$this->template_base  = COD_VERIFY_PLUGIN_PATH . 'includes/templates/';
 
 		$this->subject = __(
-			'Your Cash on Delivery Order Has Been Confirmed',
+			'Please Confirm Your Cash on Delivery Order',
 			'cod-verify-for-woocommerce'
 		);
 
 		$this->heading = __(
-			'Your Cash on Delivery Order Has Been Confirmed',
+			'Please Confirm Your Cash on Delivery Order',
 			'cod-verify-for-woocommerce'
 		);
 
@@ -64,9 +64,9 @@ class COV_Email_Customer_Order_Confirmed extends WC_Email {
 		$this->recipient = $order->get_billing_email();
 
 		$this->placeholders = array(
-			'{customer_name}' => $order->get_billing_first_name(),
-			'{store_name}'    => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-			'{order_number}'  => $order->get_order_number(),
+			'{customer_name}'    => $order->get_billing_first_name(),
+			'{store_name}'       => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+			'{confirmation_url}' => COD_Verify_Link_Manager::get_confirmation_url( $order ),
 		);
 
 		if ( ! $this->is_enabled() || ! $this->get_recipient() ) {
@@ -86,7 +86,7 @@ class COV_Email_Customer_Order_Confirmed extends WC_Email {
 	 * Always report this email as enabled.
 	 *
 	 * Sending is controlled exclusively by this plugin's own Settings
-	 * page (see COV_Settings_General / COV_Emails), not by
+	 * page (see COD_Verify_Settings_General / COD_Verify_Emails), not by
 	 * WooCommerce's native per-email Enable/Disable toggle - this
 	 * override prevents that native toggle from creating a second,
 	 * conflicting on/off switch for the same email.
@@ -123,9 +123,10 @@ class COV_Email_Customer_Order_Confirmed extends WC_Email {
 	protected function get_template_args(): array {
 
 		return array(
-			'order'         => $this->object,
-			'email_heading' => $this->get_heading(),
-			'email'         => $this,
+			'order'            => $this->object,
+			'email_heading'    => $this->get_heading(),
+			'confirmation_url' => COD_Verify_Link_Manager::get_confirmation_url( $this->object ),
+			'email'            => $this,
 		);
 	}
 

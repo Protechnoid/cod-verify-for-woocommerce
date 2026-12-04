@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Shared plugin constants.
  */
-class COV_Helper {
+class COD_Verify_Helper {
 
 	/**
 	 * Order statuses.
@@ -22,17 +22,17 @@ class COV_Helper {
 	/**
 	 * Order meta keys.
 	 */
-	const META_TOKEN         = '_cov_token';
-	const META_TOKEN_EXPIRES = '_cov_token_expires';
-	const META_TOKEN_USED    = '_cov_token_used';
-	const META_CONFIRMED_AT  = '_cov_confirmed_at';
-	const META_CONFIRMED_VIA = '_cov_confirmed_via';
-	const META_CANCELLED_VIA = '_cov_cancelled_via';
+	const META_TOKEN         = '_cod_verify_token';
+	const META_TOKEN_EXPIRES = '_cod_verify_token_expires';
+	const META_TOKEN_USED    = '_cod_verify_token_used';
+	const META_CONFIRMED_AT  = '_cod_verify_confirmed_at';
+	const META_CONFIRMED_VIA = '_cod_verify_confirmed_via';
+	const META_CANCELLED_VIA = '_cod_verify_cancelled_via';
 
 	/**
 	 * Action Scheduler hook names.
 	 */
-	const ACTION_CANCEL_ORDER = 'cov_cancel_unconfirmed_order';
+	const ACTION_CANCEL_ORDER = 'cod_verify_cancel_unconfirmed_order';
 
 	/**
 	 * Action Scheduler group.
@@ -42,14 +42,14 @@ class COV_Helper {
 	/**
 	 * Settings option names.
 	 */
-	const OPTION_GENERAL_SETTINGS = 'cov_settings_general';
+	const OPTION_GENERAL_SETTINGS = 'cod_verify_settings_general';
 
 	/**
 	 * Transient/option flag: set on activation, tells the plugin to
 	 * reschedule auto-cancel actions for orders left in Pending
 	 * Confirmation once WooCommerce (and Action Scheduler) are ready.
 	 */
-	const OPTION_RESCHEDULE_FLAG = 'cov_reschedule_pending_orders';
+	const OPTION_RESCHEDULE_FLAG = 'cod_verify_reschedule_pending_orders';
 
 	/**
 	 * Verification timeout units.
@@ -60,7 +60,7 @@ class COV_Helper {
 	/**
 	 * Admin page slug.
 	 */
-	const PAGE_SETTINGS = 'cov-settings';
+	const PAGE_SETTINGS = 'cod-verify-settings';
 
 	/**
 	 * Settings tabs.

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * General Settings.
  */
-class COV_Settings_General implements COV_Settings_Tab_Interface {
+class COD_Verify_Settings_General implements COD_Verify_Settings_Tab_Interface {
 
 	/**
 	 * Processes the settings form submission.
@@ -22,16 +22,16 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 	public function handle_save(): void {
 
 		// Only process our own form.
-		if ( empty( $_POST['cov_general_submit'] ) ) {
+		if ( empty( $_POST['cod_verify_general_submit'] ) ) {
 			return;
 		}
 
 		// Verify nonce.
 		if (
-			empty( $_POST['cov_general_nonce'] ) ||
+			empty( $_POST['cod_verify_general_nonce'] ) ||
 			! wp_verify_nonce(
-				sanitize_text_field( wp_unslash( $_POST['cov_general_nonce'] ) ),
-				'cov_general_settings'
+				sanitize_text_field( wp_unslash( $_POST['cod_verify_general_nonce'] ) ),
+				'cod_verify_general_settings'
 			)
 		) {
 			return;
@@ -43,9 +43,9 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 		}
 
 		// Get and sanitize submitted settings.
-		$settings = isset( $_POST[ COV_Helper::OPTION_GENERAL_SETTINGS ] )
+		$settings = isset( $_POST[ COD_Verify_Helper::OPTION_GENERAL_SETTINGS ] )
 			? map_deep(
-				(array) wp_unslash( $_POST[ COV_Helper::OPTION_GENERAL_SETTINGS ] ),
+				(array) wp_unslash( $_POST[ COD_Verify_Helper::OPTION_GENERAL_SETTINGS ] ),
 				'sanitize_text_field'
 			)
 			: array();
@@ -55,14 +55,14 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 		// Save settings.
 		update_option(
-			COV_Helper::OPTION_GENERAL_SETTINGS,
+			COD_Verify_Helper::OPTION_GENERAL_SETTINGS,
 			$settings
 		);
 
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'  => COV_Helper::PAGE_SETTINGS,
+					'page'  => COD_Verify_Helper::PAGE_SETTINGS,
 					'tab'   => $this->get_slug(),
 					'saved' => '1',
 				),
@@ -86,14 +86,14 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 			: 6;
 
 		$allowed_units = array(
-			COV_Helper::TIMEOUT_MINUTES,
-			COV_Helper::TIMEOUT_HOURS,
+			COD_Verify_Helper::TIMEOUT_MINUTES,
+			COD_Verify_Helper::TIMEOUT_HOURS,
 		);
 
 		$timeout_unit = isset( $settings['timeout_unit'] )
 			&& in_array( $settings['timeout_unit'], $allowed_units, true )
 				? $settings['timeout_unit']
-				: COV_Helper::TIMEOUT_HOURS;
+				: COD_Verify_Helper::TIMEOUT_HOURS;
 
 		return array(
 			'enabled'                  => ! empty( $settings['enabled'] ) ? 1 : 0,
@@ -128,19 +128,19 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 		<form method="post">
 
-			<?php wp_nonce_field( 'cov_general_settings', 'cov_general_nonce' ); ?>
+			<?php wp_nonce_field( 'cod_verify_general_settings', 'cod_verify_general_nonce' ); ?>
 
-			<input type="hidden" name="cov_general_submit" value="1" />
+			<input type="hidden" name="cod_verify_general_submit" value="1" />
 
-			<div class="cov-settings-page">
+			<div class="cod-verify-settings-page">
 
 				<!-- General Settings Card -->
 
-				<div class="cov-settings-card cov-general-settings-card">
+				<div class="cod-verify-settings-card cod-verify-general-settings-card">
 
-					<div class="cov-settings-card-header">
+					<div class="cod-verify-settings-card-header">
 
-						<div class="cov-settings-card-icon cov-settings-card-icon-blue">
+						<div class="cod-verify-settings-card-icon cod-verify-settings-card-icon-blue">
 							<span class="dashicons dashicons-admin-generic"></span>
 						</div>
 
@@ -152,27 +152,27 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 					</div>
 
-					<div class="cov-settings-card-body">
+					<div class="cod-verify-settings-card-body">
 
-						<div class="cov-setting-row">
+						<div class="cod-verify-setting-row">
 
-							<div class="cov-setting-label">
+							<div class="cod-verify-setting-label">
 								<?php esc_html_e( 'Enable COD verification', 'cod-verify-for-woocommerce' ); ?>
 							</div>
 
-							<div class="cov-setting-control">
+							<div class="cod-verify-setting-control">
 								<?php $this->render_enable_plugin_field(); ?>
 							</div>
 
 						</div>
 
-						<div class="cov-setting-row">
+						<div class="cod-verify-setting-row">
 
-							<div class="cov-setting-label">
+							<div class="cod-verify-setting-label">
 								<?php esc_html_e( 'Verification Timeout', 'cod-verify-for-woocommerce' ); ?>
 							</div>
 
-							<div class="cov-setting-control">
+							<div class="cod-verify-setting-control">
 								<?php $this->render_timeout_field(); ?>
 							</div>
 
@@ -184,11 +184,11 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 				<!-- Email Notifications Card -->
 
-				<div class="cov-settings-card cov-email-settings-card">
+				<div class="cod-verify-settings-card cod-verify-email-settings-card">
 
-					<div class="cov-settings-card-header">
+					<div class="cod-verify-settings-card-header">
 
-						<div class="cov-settings-card-icon cov-settings-card-icon-blue">
+						<div class="cod-verify-settings-card-icon cod-verify-settings-card-icon-blue">
 							<span class="dashicons dashicons-email-alt"></span>
 						</div>
 
@@ -211,17 +211,17 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 					</div>
 
-					<div class="cov-notification-columns">
+					<div class="cod-verify-notification-columns">
 
 						<!-- Merchant Notifications -->
 
-						<div class="cov-notification-column cov-merchant-column">
+						<div class="cod-verify-notification-column cod-verify-merchant-column">
 
-							<div class="cov-notification-column-header">
+							<div class="cod-verify-notification-column-header">
 
 								<span class="dashicons dashicons-store"></span>
 
-								<div class="cov-notification-column-header-text">
+								<div class="cod-verify-notification-column-header-text">
 
 									<h3>
 										<?php esc_html_e( 'Merchant (Store Owner) Notifications', 'cod-verify-for-woocommerce' ); ?>
@@ -246,13 +246,13 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 						<!-- Customer Notifications -->
 
-						<div class="cov-notification-column cov-customer-column">
+						<div class="cod-verify-notification-column cod-verify-customer-column">
 
-							<div class="cov-notification-column-header">
+							<div class="cod-verify-notification-column-header">
 
 								<span class="dashicons dashicons-admin-users"></span>
 
-								<div class="cov-notification-column-header-text">
+								<div class="cod-verify-notification-column-header-text">
 
 									<h3>
 										<?php esc_html_e( 'Customer Notifications', 'cod-verify-for-woocommerce' ); ?>
@@ -299,17 +299,17 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 		?>
 
-		<label class="cov-checkbox-label">
+		<label class="cod-verify-checkbox-label">
 
 			<input
 				type="hidden"
-				name="<?php echo esc_attr( COV_Helper::OPTION_GENERAL_SETTINGS ); ?>[enabled]"
+				name="<?php echo esc_attr( COD_Verify_Helper::OPTION_GENERAL_SETTINGS ); ?>[enabled]"
 				value="0"
 			/>
 
 			<input
 				type="checkbox"
-				name="<?php echo esc_attr( COV_Helper::OPTION_GENERAL_SETTINGS ); ?>[enabled]"
+				name="<?php echo esc_attr( COD_Verify_Helper::OPTION_GENERAL_SETTINGS ); ?>[enabled]"
 				value="1"
 				<?php checked( ! empty( $general['enabled'] ) ); ?>
 			/>
@@ -334,11 +334,11 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 		?>
 
-		<div class="cov-timeout-field">
+		<div class="cod-verify-timeout-field">
 
 			<input
 				type="number"
-				name="<?php echo esc_attr( COV_Helper::OPTION_GENERAL_SETTINGS ); ?>[timeout]"
+				name="<?php echo esc_attr( COD_Verify_Helper::OPTION_GENERAL_SETTINGS ); ?>[timeout]"
 				value="<?php echo esc_attr( absint( $general['timeout'] ) ); ?>"
 				min="1"
 				step="1"
@@ -346,19 +346,19 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 			/>
 
 			<select
-				name="<?php echo esc_attr( COV_Helper::OPTION_GENERAL_SETTINGS ); ?>[timeout_unit]"
+				name="<?php echo esc_attr( COD_Verify_Helper::OPTION_GENERAL_SETTINGS ); ?>[timeout_unit]"
 			>
 
 				<option
-					value="<?php echo esc_attr( COV_Helper::TIMEOUT_MINUTES ); ?>"
-					<?php selected( $general['timeout_unit'], COV_Helper::TIMEOUT_MINUTES ); ?>
+					value="<?php echo esc_attr( COD_Verify_Helper::TIMEOUT_MINUTES ); ?>"
+					<?php selected( $general['timeout_unit'], COD_Verify_Helper::TIMEOUT_MINUTES ); ?>
 				>
 					<?php esc_html_e( 'Minutes', 'cod-verify-for-woocommerce' ); ?>
 				</option>
 
 				<option
-					value="<?php echo esc_attr( COV_Helper::TIMEOUT_HOURS ); ?>"
-					<?php selected( $general['timeout_unit'], COV_Helper::TIMEOUT_HOURS ); ?>
+					value="<?php echo esc_attr( COD_Verify_Helper::TIMEOUT_HOURS ); ?>"
+					<?php selected( $general['timeout_unit'], COD_Verify_Helper::TIMEOUT_HOURS ); ?>
 				>
 					<?php esc_html_e( 'Hours', 'cod-verify-for-woocommerce' ); ?>
 				</option>
@@ -390,7 +390,7 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 		?>
 
-		<div class="cov-email-option-list">
+		<div class="cod-verify-email-option-list">
 
 			<?php
 			$this->render_email_toggle(
@@ -429,7 +429,7 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 		?>
 
-		<div class="cov-email-option-list">
+		<div class="cod-verify-email-option-list">
 
 			<?php
 			$this->render_email_toggle(
@@ -491,10 +491,10 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 		$is_checked = $disabled ? true : ! empty( $general[ $key ] );
 
-		$row_class = 'cov-email-option';
+		$row_class = 'cod-verify-email-option';
 
 		if ( $disabled ) {
-			$row_class .= ' cov-email-option-disabled';
+			$row_class .= ' cod-verify-email-option-disabled';
 		}
 
 		?>
@@ -505,7 +505,7 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 
 				<input
 					type="hidden"
-					name="<?php echo esc_attr( COV_Helper::OPTION_GENERAL_SETTINGS ); ?>[<?php echo esc_attr( $key ); ?>]"
+					name="<?php echo esc_attr( COD_Verify_Helper::OPTION_GENERAL_SETTINGS ); ?>[<?php echo esc_attr( $key ); ?>]"
 					value="0"
 				/>
 
@@ -514,23 +514,23 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 			<input
 				type="checkbox"
 				<?php if ( ! $disabled ) : ?>
-					name="<?php echo esc_attr( COV_Helper::OPTION_GENERAL_SETTINGS ); ?>[<?php echo esc_attr( $key ); ?>]"
+					name="<?php echo esc_attr( COD_Verify_Helper::OPTION_GENERAL_SETTINGS ); ?>[<?php echo esc_attr( $key ); ?>]"
 				<?php endif; ?>
 				value="1"
 				<?php checked( $is_checked ); ?>
 				<?php disabled( $disabled ); ?>
 			/>
 
-			<span class="cov-email-option-content">
+			<span class="cod-verify-email-option-content">
 
-				<span class="cov-email-option-title-row">
+				<span class="cod-verify-email-option-title-row">
 
 					<strong>
 						<?php echo esc_html( $label ); ?>
 					</strong>
 
 					<?php if ( $badge ) : ?>
-						<span class="cov-email-option-badge">
+						<span class="cod-verify-email-option-badge">
 							<?php echo esc_html( $badge ); ?>
 						</span>
 					<?php endif; ?>
@@ -555,7 +555,7 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 	 */
 	private function get_settings(): array {
 
-		return COV_Helper::get_general_settings();
+		return COD_Verify_Helper::get_general_settings();
 	}
 
 	/**
@@ -565,7 +565,7 @@ class COV_Settings_General implements COV_Settings_Tab_Interface {
 	 */
 	public function get_slug(): string {
 
-		return COV_Helper::SETTINGS_GENERAL;
+		return COD_Verify_Helper::SETTINGS_GENERAL;
 	}
 
 	/**

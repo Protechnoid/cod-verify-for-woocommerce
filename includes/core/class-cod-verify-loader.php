@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registers and runs plugin hooks.
  */
-class COV_Loader {
+class COD_Verify_Loader {
 
 	/**
 	 * Registered action hooks.
