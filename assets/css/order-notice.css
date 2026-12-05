@@ -1,0 +1,86 @@
+/* ==========================================================================
+   COD Verify - "Action required" notice on the order received page
+   --------------------------------------------------------------------------
+   Self-contained so it looks the same on every theme. Scoped to
+   .cod-verify-order-notice; does not depend on WooCommerce notice styles.
+   ========================================================================== */
+
+.cod-verify-order-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+    margin: 0 0 32px;
+    padding: 20px 24px;
+    background: #fff8e6;
+    border: 1px solid #f5d48a;
+    border-left: 5px solid #f0a500;
+    border-radius: 10px;
+    box-sizing: border-box;
+    color: #3c2f00;
+    text-align: left;
+}
+
+.cod-verify-order-notice *,
+.cod-verify-order-notice *::before,
+.cod-verify-order-notice *::after {
+    box-sizing: border-box;
+}
+
+.cod-verify-order-notice .cod-verify-order-notice__icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #f0a500;
+    color: #ffffff;
+}
+
+.cod-verify-order-notice .cod-verify-order-notice__icon svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+
+.cod-verify-order-notice .cod-verify-order-notice__body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cod-verify-order-notice .cod-verify-order-notice__title,
+.cod-verify-order-notice .cod-verify-order-notice__text {
+    margin: 0;
+    padding: 0;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.cod-verify-order-notice .cod-verify-order-notice__title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #3c2f00;
+}
+
+.cod-verify-order-notice .cod-verify-order-notice__text {
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #5c4a00;
+}
+
+@media (max-width: 600px) {
+
+    .cod-verify-order-notice {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .cod-verify-order-notice .cod-verify-order-notice__icon {
+        width: 36px;
+        height: 36px;
+    }
+}

@@ -59,6 +59,12 @@ class COD_Verify_Order_Resend_Handler {
 			return $actions;
 		}
 
+		// A resent link can't work while verification is turned off in
+		// COD Verify settings, so don't offer it then.
+		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
+			return $actions;
+		}
+
 		$actions['cod_verify_resend_verification'] = __(
 			'Resend COD verification link',
 			'cod-verify-for-woocommerce'

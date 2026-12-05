@@ -112,6 +112,8 @@ class COD_Verify_Settings_Page {
 			<?php
 		}
 
+		$this->render_disabled_with_pending_notice();
+
 		// Read-only redirect indicator, same as 'saved' above.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect indicator; no state-changing action is performed.
 		$timeout_capped = isset( $_GET['timeout_capped'] ) ? sanitize_text_field( wp_unslash( $_GET['timeout_capped'] ) ) : '';
@@ -157,6 +159,60 @@ class COD_Verify_Settings_Page {
 		if ( null !== $tab ) {
 			$tab->handle_save();
 		}
+	}
+
+	/**
+	 * Warn when verification is turned off while orders are still
+	 * waiting in Pending Confirmation: their links no longer work and
+	 * auto-cancel is paused, so they need a manual decision.
+	 *
+	 * @return void
+	 */
+	private function render_disabled_with_pending_notice(): void {
+
+		if ( COD_Verify_Helper::is_plugin_enabled() || ! function_exists( 'wc_get_orders' ) ) {
+			return;
+		}
+
+		$waiting = count(
+			wc_get_orders(
+				array(
+					'status' => COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM,
+					'limit'  => -1,
+					'return' => 'ids',
+				)
+			)
+		);
+
+		if ( 0 === $waiting ) {
+			return;
+		}
+
+		$orders_url = ( class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' )
+			&& \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() )
+			? admin_url( 'admin.php?page=wc-orders&status=wc-' . COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM )
+			: admin_url( 'edit.php?post_type=shop_order&post_status=wc-' . COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM );
+		?>
+
+		<div class="notice notice-warning">
+
+			<p>
+				<strong>
+					<?php
+					printf(
+						/* translators: %d: number of orders waiting for verification. */
+						esc_html( _n( '%d order is still waiting for verification.', '%d orders are still waiting for verification.', $waiting, 'cod-verify-for-woocommerce' ) ),
+						(int) $waiting
+					);
+					?>
+				</strong>
+				<?php esc_html_e( 'While COD Verify is turned off, these orders won\'t be auto-cancelled and customers\' verification links won\'t work. Confirm or update them manually.', 'cod-verify-for-woocommerce' ); ?>
+				<a href="<?php echo esc_url( $orders_url ); ?>"><?php esc_html_e( 'View waiting orders', 'cod-verify-for-woocommerce' ); ?></a>
+			</p>
+
+		</div>
+
+		<?php
 	}
 
 	/**

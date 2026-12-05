@@ -1,165 +1,201 @@
 /* ==========================================================================
-   COD Verify - Confirmation Status
+   COD Verify - Confirmation Status page
+   --------------------------------------------------------------------------
+   Every rule is scoped to .cod-verify-wrapper so the plugin never changes
+   the theme's own page (body padding, background, fonts, fixed headers).
+   Selectors are specific enough to keep the card looking the same on any
+   theme, which styles h1 / p / a / button globally.
    ========================================================================== */
 
-* {
+.cod-verify-wrapper {
+    --cod-verify-text: #1d2327;
+    --cod-verify-muted: #50575e;
+    --cod-verify-surface: #ffffff;
+    --cod-verify-soft: #f6f7f7;
+    --cod-verify-border: #e2e4e7;
+    --cod-verify-primary: #2271b1;
+    --cod-verify-primary-hover: #135e96;
+    --cod-verify-success: #22c55e;
+    --cod-verify-error: #ef4444;
+    --cod-verify-info: #3b82f6;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    padding: 56px 16px 64px;
+    box-sizing: border-box;
+    clear: both;
+}
+
+.cod-verify-wrapper *,
+.cod-verify-wrapper *::before,
+.cod-verify-wrapper *::after {
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
-    padding: 40px 20px;
-    background: #f5f7fb;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    color: #2c3338;
-}
-
-.cod-verify-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: calc(100vh - 80px);
-}
-
-.cod-verify-card {
+.cod-verify-wrapper .cod-verify-card {
     width: 100%;
     max-width: 560px;
-    background: #ffffff;
-    border-radius: 14px;
+    margin: 0 auto;
     padding: 48px 40px;
-    text-align: center;
+    background: var(--cod-verify-surface);
+    border-radius: 14px;
+    border-top: 5px solid var(--cod-verify-info);
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    color: var(--cod-verify-text);
 }
 
-.cod-verify-icon {
+.cod-verify-wrapper .cod-verify-card-success {
+    border-top-color: var(--cod-verify-success);
+}
+
+.cod-verify-wrapper .cod-verify-card-error {
+    border-top-color: var(--cod-verify-error);
+}
+
+.cod-verify-wrapper .cod-verify-card-info {
+    border-top-color: var(--cod-verify-info);
+}
+
+.cod-verify-wrapper .cod-verify-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 90px;
     height: 90px;
     margin: 0 auto 24px;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 42px;
     background: #e8f7ee;
 }
 
-.cod-verify-card h1 {
-    margin: 0 0 16px;
-    font-size: 32px;
-    line-height: 1.3;
-    color: #1d2327;
+.cod-verify-wrapper .cod-verify-card-error .cod-verify-icon {
+    background: #fdecec;
 }
 
-.cod-verify-card p {
-    margin: 0 0 30px;
+.cod-verify-wrapper .cod-verify-card-info .cod-verify-icon {
+    background: #e8f0fe;
+}
+
+.cod-verify-wrapper .cod-verify-icon svg {
+    display: block;
+    width: 72px;
+    height: 72px;
+    max-width: none;
+}
+
+.cod-verify-wrapper .cod-verify-card h1 {
+    margin: 0 0 16px;
+    padding: 0;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--cod-verify-text);
+}
+
+.cod-verify-wrapper .cod-verify-card p {
+    margin: 0 0 28px;
+    padding: 0;
     font-size: 16px;
     line-height: 1.7;
-    color: #50575e;
+    color: var(--cod-verify-muted);
 }
 
-.cod-verify-order {
-    margin-bottom: 32px;
-    padding: 16px;
-    background: #f6f7f7;
-    border-radius: 8px;
-    font-size: 15px;
-}
-
-.cod-verify-button {
-    display: inline-block;
-    padding: 14px 30px;
-    border-radius: 8px;
-    background: #2271b1;
-    color: #ffffff;
-    text-decoration: none;
-    font-weight: 600;
-    transition: background 0.2s ease;
-}
-
-.cod-verify-button:hover {
-    background: #135e96;
-}
-
-/* The confirm action is a <button>; reset browser/theme button styles so it
-   matches the link-style button used on the other status pages. */
-.cod-verify-confirm-form {
-    margin: 0;
-}
-
-button.cod-verify-button {
-    border: 0;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-}
-
-button.cod-verify-button:focus-visible {
-    outline: 2px solid #135e96;
-    outline-offset: 2px;
-}
-
-.cod-verify-store-name {
-    margin-bottom: 24px;
-    font-size: 18px;
-    font-weight: 700;
-    color: #1d2327;
-}
-
-.cod-verify-card-success {
-    border-top: 5px solid #22c55e;
-}
-
-.cod-verify-card-error {
-    border-top: 5px solid #ef4444;
-}
-
-.cod-verify-card-info {
-    border-top: 5px solid #3b82f6;
-}
-
-.cod-verify-order {
-    margin: 30px 0;
+.cod-verify-wrapper .cod-verify-order {
+    margin: 0 0 32px;
     padding: 20px;
-    background: #f6f7f7;
+    background: var(--cod-verify-soft);
     border-radius: 10px;
+    font-size: 15px;
+    text-align: left;
 }
 
-.cod-verify-order-row {
+.cod-verify-wrapper .cod-verify-order-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
 }
 
-.cod-verify-order-row + .cod-verify-order-row {
+.cod-verify-wrapper .cod-verify-order-row + .cod-verify-order-row {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid #e2e4e7;
+    border-top: 1px solid var(--cod-verify-border);
 }
 
-.cod-verify-label {
+.cod-verify-wrapper .cod-verify-label {
     font-weight: 600;
-    color: #50575e;
+    color: var(--cod-verify-muted);
 }
 
-.cod-verify-value {
+.cod-verify-wrapper .cod-verify-value {
     font-weight: 700;
-    color: #1d2327;
+    color: var(--cod-verify-text);
+    text-align: right;
+}
+
+.cod-verify-wrapper .cod-verify-confirm-form {
+    margin: 0;
+}
+
+/* Same look for the <a> (Continue Shopping) and <button> (Confirm my order). */
+.cod-verify-wrapper .cod-verify-button,
+.cod-verify-wrapper .cod-verify-button:visited {
+    display: inline-block;
+    margin: 0;
+    padding: 14px 30px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--cod-verify-primary);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: normal;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.cod-verify-wrapper .cod-verify-button:hover,
+.cod-verify-wrapper .cod-verify-button:focus {
+    background: var(--cod-verify-primary-hover);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.cod-verify-wrapper .cod-verify-button:focus-visible {
+    outline: 2px solid var(--cod-verify-primary-hover);
+    outline-offset: 2px;
 }
 
 @media (max-width: 600px) {
 
-    .cod-verify-card {
-        padding: 32px 24px;
+    .cod-verify-wrapper {
+        padding: 32px 16px 40px;
     }
 
-    .cod-verify-card h1 {
-        font-size: 26px;
+    .cod-verify-wrapper .cod-verify-card {
+        padding: 32px 20px;
     }
 
-    .cod-verify-icon {
+    .cod-verify-wrapper .cod-verify-card h1 {
+        font-size: 24px;
+    }
+
+    .cod-verify-wrapper .cod-verify-icon {
         width: 72px;
         height: 72px;
-        font-size: 34px;
+    }
+
+    .cod-verify-wrapper .cod-verify-icon svg {
+        width: 56px;
+        height: 56px;
     }
 }
