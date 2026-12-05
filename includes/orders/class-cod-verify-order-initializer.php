@@ -196,13 +196,16 @@ class COD_Verify_Order_Initializer {
 
 		$token = $this->token_manager->generate_token();
 
-		$this->token_manager->store_token( $order, $token );
+		$this->token_manager->store_token( $order, $token, false );
 
-		$this->token_manager->reset_token_used( $order );
+		$this->token_manager->reset_token_used( $order, false );
 
 		$expires_at = time() + COD_Verify_Helper::get_token_lifetime();
 
-		$this->token_manager->store_token_expiration( $order, $expires_at );
+		$this->token_manager->store_token_expiration( $order, $expires_at, false );
+
+		// One save for the token, used flag and expiry together.
+		$order->save();
 
 		$hook  = COD_Verify_Helper::ACTION_CANCEL_ORDER;
 		$args  = array( $order->get_id() );
