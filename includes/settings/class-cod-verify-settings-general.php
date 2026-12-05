@@ -56,9 +56,11 @@ class COD_Verify_Settings_General implements COD_Verify_Settings_Tab_Interface {
 		$settings = $this->sanitize( $settings );
 
 		// Save settings.
+		// Autoloaded: read on every request (see COD_Verify_Activator::activate()).
 		update_option(
 			COD_Verify_Helper::OPTION_GENERAL_SETTINGS,
-			$settings
+			$settings,
+			true
 		);
 
 		$redirect_args = array(

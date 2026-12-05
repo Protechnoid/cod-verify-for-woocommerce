@@ -28,7 +28,14 @@ class COD_Verify_Activator {
 	 */
 	public static function activate(): void {
 
-		update_option( COD_Verify_Helper::OPTION_RESCHEDULE_FLAG, 1 );
+		// Both options are read on every request, so they are stored and
+		// autoloaded: WordPress then loads them with its single startup
+		// query instead of running a separate query per option per page.
+		// A missing option is never autoloaded and costs a query each time.
+		update_option( COD_Verify_Helper::OPTION_RESCHEDULE_FLAG, 1, true );
+
+		// Store defaults only on first activation - never overwrite saved settings.
+		add_option( COD_Verify_Helper::OPTION_GENERAL_SETTINGS, COD_Verify_Helper::get_general_settings(), '', true );
 	}
 
 	/**
@@ -54,7 +61,10 @@ class COD_Verify_Activator {
 			return;
 		}
 
-		delete_option( COD_Verify_Helper::OPTION_RESCHEDULE_FLAG );
+		// Reset to 0 rather than deleting: an autoloaded 0 costs nothing to
+		// check on later requests, while a deleted option is looked up in
+		// the database on every request.
+		update_option( COD_Verify_Helper::OPTION_RESCHEDULE_FLAG, 0, true );
 
 		$orders = wc_get_orders(
 			array(

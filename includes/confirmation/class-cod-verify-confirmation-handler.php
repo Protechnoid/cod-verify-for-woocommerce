@@ -140,7 +140,8 @@ class COD_Verify_Confirmation_Handler {
 		}
 
 		// Mark the verification token as used.
-		$this->token_manager->mark_token_used( $order );
+		// Saved together with the status change to Processing below.
+		$this->token_manager->mark_token_used( $order, false );
 
 		// Store the confirmation timestamp.
 		$order->update_meta_data(

@@ -27,17 +27,20 @@ class COD_Verify_Token_Manager {
 	 *
 	 * @param WC_Order $order WooCommerce order object.
 	 * @param string   $token Verification token.
+	 * @param bool     $save  Save the order now. Pass false when the caller saves it right after (e.g. via update_status()), to avoid extra database writes.
 	 *
 	 * @return void
 	 */
-	public function store_token( WC_Order $order, string $token ): void {
+	public function store_token( WC_Order $order, string $token, bool $save = true ): void {
 
 		$order->update_meta_data(
 			COD_Verify_Helper::META_TOKEN,
 			$token
 		);
 
-		$order->save();
+		if ( $save ) {
+			$order->save();
+		}
 	}
 
 	/**
@@ -57,17 +60,20 @@ class COD_Verify_Token_Manager {
 	 *
 	 * @param WC_Order $order     WooCommerce order object.
 	 * @param int      $expires_at Expiration timestamp.
+	 * @param bool     $save       Save the order now (see store_token()).
 	 *
 	 * @return void
 	 */
-	public function store_token_expiration( WC_Order $order, int $expires_at ): void {
+	public function store_token_expiration( WC_Order $order, int $expires_at, bool $save = true ): void {
 
 		$order->update_meta_data(
 			COD_Verify_Helper::META_TOKEN_EXPIRES,
 			$expires_at
 		);
 
-		$order->save();
+		if ( $save ) {
+			$order->save();
+		}
 	}
 
 	/**
@@ -98,17 +104,20 @@ class COD_Verify_Token_Manager {
 	 * Marks the token as used.
 	 *
 	 * @param WC_Order $order WooCommerce order object.
+	 * @param bool     $save  Save the order now (see store_token()).
 	 *
 	 * @return void
 	 */
-	public function mark_token_used( WC_Order $order ): void {
+	public function mark_token_used( WC_Order $order, bool $save = true ): void {
 
 		$order->update_meta_data(
 			COD_Verify_Helper::META_TOKEN_USED,
 			1
 		);
 
-		$order->save();
+		if ( $save ) {
+			$order->save();
+		}
 	}
 
 	/**
@@ -124,17 +133,20 @@ class COD_Verify_Token_Manager {
 	 * working.
 	 *
 	 * @param WC_Order $order WooCommerce order object.
+	 * @param bool     $save  Save the order now (see store_token()).
 	 *
 	 * @return void
 	 */
-	public function reset_token_used( WC_Order $order ): void {
+	public function reset_token_used( WC_Order $order, bool $save = true ): void {
 
 		$order->update_meta_data(
 			COD_Verify_Helper::META_TOKEN_USED,
 			0
 		);
 
-		$order->save();
+		if ( $save ) {
+			$order->save();
+		}
 	}
 
 	/**
@@ -163,10 +175,11 @@ class COD_Verify_Token_Manager {
 	 * set as a side effect of invalidation.
 	 *
 	 * @param WC_Order $order WooCommerce order object.
+	 * @param bool     $save  Save the order now (see store_token()).
 	 *
 	 * @return void
 	 */
-	public function invalidate_token( WC_Order $order ): void {
+	public function invalidate_token( WC_Order $order, bool $save = true ): void {
 
 		$order->update_meta_data(
 			COD_Verify_Helper::META_TOKEN,
@@ -178,6 +191,8 @@ class COD_Verify_Token_Manager {
 			0
 		);
 
-		$order->save();
+		if ( $save ) {
+			$order->save();
+		}
 	}
 }

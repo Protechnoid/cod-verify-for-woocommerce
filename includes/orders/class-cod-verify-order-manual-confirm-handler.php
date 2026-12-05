@@ -111,7 +111,8 @@ class COD_Verify_Order_Manual_Confirm_Handler {
 		// keeps is_token_used() as a single reliable "no longer
 		// awaiting confirmation" signal regardless of which path got
 		// it there.
-		$this->token_manager->mark_token_used( $order );
+		// Saved together with the status change to Processing below.
+		$this->token_manager->mark_token_used( $order, false );
 
 		$order->update_meta_data(
 			COD_Verify_Helper::META_CONFIRMED_AT,
