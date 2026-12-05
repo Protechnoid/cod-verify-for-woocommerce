@@ -42,9 +42,26 @@ class COD_Verify_Order_Confirmation_Notice {
 			return;
 		}
 
-		echo '<div class="woocommerce-info cod-verify-order-confirmation-notice">';
-		echo '<strong>' . esc_html__( 'Action required: Verify your Cash on Delivery order', 'cod-verify-for-woocommerce' ) . '</strong>';
-		echo '<p>' . esc_html__( 'Please check your email and click the verification link to confirm your order. Your order will be processed after verification.', 'cod-verify-for-woocommerce' ) . '</p>';
-		echo '</div>';
+		// Self-contained markup and styling (assets/css/order-notice.css)
+		// rather than WooCommerce's .woocommerce-info, which every theme
+		// styles differently - the notice should look the same everywhere.
+		?>
+		<div class="cod-verify-order-notice" role="status">
+			<span class="cod-verify-order-notice__icon" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="3" y="5" width="18" height="14" rx="2"></rect>
+					<path d="M3 7l9 6 9-6"></path>
+				</svg>
+			</span>
+			<div class="cod-verify-order-notice__body">
+				<p class="cod-verify-order-notice__title">
+					<?php esc_html_e( 'Action required: Verify your Cash on Delivery order', 'cod-verify-for-woocommerce' ); ?>
+				</p>
+				<p class="cod-verify-order-notice__text">
+					<?php esc_html_e( 'Please check your email and open the verification link to confirm your order. Your order will be processed after verification.', 'cod-verify-for-woocommerce' ); ?>
+				</p>
+			</div>
+		</div>
+		<?php
 	}
 }

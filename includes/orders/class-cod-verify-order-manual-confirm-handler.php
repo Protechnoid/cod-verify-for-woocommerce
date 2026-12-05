@@ -98,9 +98,9 @@ class COD_Verify_Order_Manual_Confirm_Handler {
 	 */
 	public function handle_order_action( WC_Order $order ): void {
 
-		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
-			return;
-		}
+		// Deliberately available even while verification is turned off in
+		// COD Verify settings, so a merchant can still resolve orders that
+		// were left waiting in Pending Confirmation.
 
 		if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM !== $order->get_status() ) {
 			return;

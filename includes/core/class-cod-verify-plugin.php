@@ -170,7 +170,9 @@ class COD_Verify_Plugin {
 		$this->loader->add_action(
 			'add_meta_boxes',
 			$order_status_metabox,
-			'register_metabox'
+			'register_metabox',
+			10,
+			2
 		);
 
 		$order_confirmation_notice = new COD_Verify_Order_Confirmation_Notice();

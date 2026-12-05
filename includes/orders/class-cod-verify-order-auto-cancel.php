@@ -38,13 +38,27 @@ class COD_Verify_Order_Auto_Cancel {
 	 */
 	public function auto_cancel_order( int $order_id ): void {
 
-		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
-			return;
-		}
-
 		$order = wc_get_order( $order_id );
 
 		if ( ! $order ) {
+			return;
+		}
+
+		// Verification is turned off in COD Verify settings: don't cancel
+		// now, but don't drop the job either - check again in an hour, so an
+		// order still waiting when verification is switched back on is
+		// cancelled then instead of staying in Pending Confirmation forever.
+		if ( ! COD_Verify_Helper::is_plugin_enabled() ) {
+
+			if ( COD_Verify_Helper::ORDER_STATUS_PENDING_CONFIRM === $order->get_status() ) {
+				as_schedule_single_action(
+					time() + HOUR_IN_SECONDS,
+					COD_Verify_Helper::ACTION_CANCEL_ORDER,
+					array( $order_id ),
+					COD_Verify_Helper::ACTION_GROUP
+				);
+			}
+
 			return;
 		}
 
@@ -184,7 +198,7 @@ class COD_Verify_Order_Auto_Cancel {
 
 		$this->unschedule_auto_cancel( $order_id );
 
-		$this->token_manager->invalidate_token( $order );
+		$this->token_manager->invalidate_token( $order, false );
 
 		$order->update_meta_data(
 			COD_Verify_Helper::META_CANCELLED_VIA,
@@ -192,5 +206,75 @@ class COD_Verify_Order_Auto_Cancel {
 		);
 
 		$order->save();
+
+		$this->send_customer_status_email( $order, $to );
+	}
+
+	/**
+	 * When true, leaving Pending Confirmation sends no customer email.
+	 *
+	 * Set by COD_Verify_Deactivator, which moves every waiting order to
+	 * On hold as housekeeping - customers shouldn't be emailed about that.
+	 *
+	 * @var bool
+	 */
+	public static bool $suppress_customer_emails = false;
+
+	/**
+	 * Map of target status => WooCommerce customer email to send when an
+	 * order is moved out of Pending Confirmation manually.
+	 *
+	 * WooCommerce only sends these for specific "from" statuses (pending,
+	 * failed, on-hold, ...), which never include Pending Confirmation, so
+	 * without this the customer would hear nothing. Completed and Refunded
+	 * are not listed: WooCommerce already sends those from any status.
+	 */
+	const CUSTOMER_EMAIL_FOR_STATUS = array(
+		'processing' => 'WC_Email_Customer_Processing_Order',
+		'on-hold'    => 'WC_Email_Customer_On_Hold_Order',
+		'cancelled'  => 'WC_Email_Customer_Cancelled_Order',
+		'failed'     => 'WC_Email_Customer_Failed_Order',
+	);
+
+	/**
+	 * Send WooCommerce's own customer email for the order's new status
+	 * after a manual / external move out of Pending Confirmation.
+	 *
+	 * Uses WooCommerce's emails (not this plugin's), since the customer
+	 * did not verify: e.g. the plugin's "cancelled" email explains a
+	 * verification timeout, which is not why a merchant cancelled it.
+	 * Each email still respects its own WooCommerce > Settings > Emails
+	 * on/off switch.
+	 *
+	 * @param WC_Order $order Order object.
+	 * @param string   $to    New status (without wc- prefix).
+	 *
+	 * @return void
+	 */
+	private function send_customer_status_email( WC_Order $order, string $to ): void {
+
+		if ( self::$suppress_customer_emails || ! isset( self::CUSTOMER_EMAIL_FOR_STATUS[ $to ] ) ) {
+			return;
+		}
+
+		/**
+		 * Filters whether to email the customer when an order is moved out
+		 * of Pending Confirmation manually (status dropdown, bulk action,
+		 * REST API, another plugin).
+		 *
+		 * @param bool     $send  Whether to send. Default true.
+		 * @param WC_Order $order Order object.
+		 * @param string   $to    New status.
+		 */
+		if ( ! apply_filters( 'cod_verify_send_customer_email_on_manual_status_change', true, $order, $to ) ) {
+			return;
+		}
+
+		$emails = WC()->mailer()->get_emails();
+		$email  = $emails[ self::CUSTOMER_EMAIL_FOR_STATUS[ $to ] ] ?? null;
+
+		if ( $email instanceof WC_Email ) {
+			$email->trigger( $order->get_id(), $order );
+		}
 	}
 }

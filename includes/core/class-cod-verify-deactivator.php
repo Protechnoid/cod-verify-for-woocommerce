@@ -35,6 +35,12 @@ class COD_Verify_Deactivator {
 			)
 		);
 
+		// Moving waiting orders to On hold here is housekeeping, not a real
+		// status decision - don't send customers an "on hold" email for it.
+		if ( class_exists( 'COD_Verify_Order_Auto_Cancel' ) ) {
+			COD_Verify_Order_Auto_Cancel::$suppress_customer_emails = true;
+		}
+
 		foreach ( $order_ids as $order_id ) {
 
 			as_unschedule_all_actions(
